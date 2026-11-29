@@ -1939,37 +1939,64 @@ function updateFlightPhysics(dt) {
       state.pos.addScaledVector(state.vel, dt);
       state.pos.y = 0.5;
     } else {
-      // Auto-Approach Autopilot (İNİŞE GEÇ) with True Speed-Holding Auto-Throttle PID (NEVER Stalls!)
+      // Auto-Approach Autopilot (İNİŞE GEÇ) — True ILS CAT III Localizer + Glideslope + Crosswind Compensation!
       if (state.autoApproach) {
-        const aimZ = state.pos.z > 200 ? -120 : -500;
-        const dx = 0 - state.pos.x;
-        const dz = aimZ - state.pos.z;
-        const horizDist = Math.hypot(dx, dz);
-        const desiredYaw = Math.atan2(-dx, -dz);
+        const overOrBeforeRwy = state.pos.z > -ap.runwayLength * 0.7;
+        const onFinalCone = state.pos.z > -150 && Math.abs(state.pos.x) < 1200;
+
+        let desiredYaw = 0;
+        let distToRwy = Math.max(0, state.pos.z + 180);
+
+        if (onFinalCone) {
+          // ILS Localizer: smoothly capture X = 0 centerline + cancel crosswind drift!
+          const effW = state.crosswind + (state.weather === 'storm' ? state.windGust * 1.7 : state.windGust * 0.4);
+          const windDriftMs = effW * 0.14;
+          const crabYaw = Math.atan2(windDriftMs, Math.max(40, state.speed));
+          const locIntercept = Math.max(-0.48, Math.min(0.48, state.pos.x * 0.0028));
+          desiredYaw = locIntercept + crabYaw;
+        } else {
+          // Outside final cone (e.g. after takeoff / city flight): steer to Final Approach Fix (0, +1600) first!
+          const fixX = 0, fixZ = 1650;
+          const dx = fixX - state.pos.x, dz = fixZ - state.pos.z;
+          desiredYaw = Math.atan2(-dx, -dz);
+          distToRwy = Math.hypot(dx, dz) + 1650;
+        }
+
         let yawErr = desiredYaw - state.yaw;
         while (yawErr > Math.PI) yawErr -= Math.PI * 2;
         while (yawErr < -Math.PI) yawErr += Math.PI * 2;
 
-        // Speed-Holding Auto-Throttle PID: keeps safe 145 kt far out, 138 kt short final -> ZERO Stall!
-        const targetAirspeed = horizDist > 700 ? fl.approachSpeed * 1.08 : fl.approachSpeed * 0.98;
-        const spdErr = targetAirspeed - state.speed;
-        state.throttle = Math.max(0.42, Math.min(0.95, state.throttle + spdErr * 0.025 * dt));
+        // Speed-Holding Auto-Throttle PID (144 kt on approach, idle on flare -> ZERO Stall!)
+        const inFlare = onFinalCone && state.pos.z < 120 && state.pos.y < 14;
+        if (inFlare) {
+          state.throttle = THREE.MathUtils.lerp(state.throttle, 0.12, 2.5 * dt);
+        } else {
+          const targetAirspeed = distToRwy > 900 ? fl.approachSpeed * 1.06 : fl.approachSpeed * 0.98;
+          const spdErr = targetAirspeed - state.speed;
+          state.throttle = Math.max(0.45, Math.min(0.95, state.throttle + spdErr * 0.03 * dt));
+        }
 
-        if (!state.flapsFull && horizDist < 3800) { state.flapsFull = true; updateSystemsUI(); }
-        if (!state.gearDown && horizDist < 3200) { state.gearDown = true; playHydraulicServo(); updateSystemsUI(); }
+        if (!state.flapsFull && distToRwy < 3800) { state.flapsFull = true; updateSystemsUI(); }
+        if (!state.gearDown && distToRwy < 3200) { state.gearDown = true; playHydraulicServo(); updateSystemsUI(); }
 
         if (Math.abs(rollIn) < 0.05) {
-          const targetRoll = Math.max(-0.34, Math.min(0.34, yawErr * 1.25));
-          state.roll = THREE.MathUtils.lerp(state.roll, targetRoll, 2.0 * dt);
+          const targetRoll = Math.max(-0.36, Math.min(0.36, yawErr * 1.8));
+          state.roll = THREE.MathUtils.lerp(state.roll, targetRoll, 3.2 * dt);
+          // Direct fine yaw damping when aligned on short final so it locks dead-center on X=0!
+          if (onFinalCone && Math.abs(state.pos.x) < 120) {
+            state.yaw = THREE.MathUtils.lerp(state.yaw, desiredYaw, 2.2 * dt);
+            state.pos.x = THREE.MathUtils.lerp(state.pos.x, 0, 0.45 * dt);
+          }
         }
         if (Math.abs(pitchIn) < 0.05) {
-          // Safe glideslope altitude based on TRUE 2D distance (never dives into ocean!)
-          const idealAlt = horizDist > 220 ? Math.max(24, Math.min(340, horizDist * 0.068)) : 6;
+          const idealAlt = onFinalCone
+            ? Math.max(0.5, Math.min(340, (state.pos.z + 180) * 0.062))
+            : Math.max(140, Math.min(340, distToRwy * 0.068));
           const altErr = idealAlt - state.pos.y;
-          const targetPitch = state.pos.y < 14 && horizDist < 300
-            ? 0.045
-            : Math.max(-0.10, Math.min(0.12, altErr * 0.0022 - 0.012));
-          state.pitch = THREE.MathUtils.lerp(state.pitch, targetPitch, 1.8 * dt);
+          const targetPitch = inFlare
+            ? 0.042
+            : Math.max(-0.09, Math.min(0.11, altErr * 0.0028 - 0.014));
+          state.pitch = THREE.MathUtils.lerp(state.pitch, targetPitch, 2.4 * dt);
         }
       }
 
@@ -2043,8 +2070,10 @@ function updateFlightPhysics(dt) {
     state.rolloutTimer += dt;
     state.pitch = THREE.MathUtils.lerp(state.pitch, 0, 4.5 * dt);
     state.roll = THREE.MathUtils.lerp(state.roll, 0, 5.0 * dt);
+    state.yaw = THREE.MathUtils.lerp(state.yaw, 0, 4.0 * dt);
     state.speed = Math.max(0, state.speed - 28 * dt);
     state.pos.z -= state.speed * dt;
+    state.pos.x = THREE.MathUtils.lerp(state.pos.x, 0, 1.2 * dt);
     state.pos.y = 0.5;
 
     if (state.speed > 14 && Math.random() < 0.45) {
