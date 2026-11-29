@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Butter Landing 3D — Free Browser Flight & Crosswind Landing Simulator</title>
+  <meta name="description" content="Can you get a sub-50 FPM Butter Landing? Play Butter Landing 3D free in your browser! Land F-16, A320 & KAAN on an Aircraft Carrier, San Francisco Bay & Istanbul Bosphorus with live crosswinds and global leaderboard.">
+  <meta name="keywords" content="butter landing game, butter landing 3d, butter landing simulator, browser flight simulator, free 3d flight simulator, aircraft carrier landing game, crosswind landing simulator, online plane landing game, uçak indirme oyunu, tarayıcı uçuş simülatörü">
+  <link rel="canonical" href="https://pratikbase.com/butter-landing/">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#050814">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+
+  <!-- Open Graph / Social Viral Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Butter Landing 3D — PratikBase">
+  <meta property="og:url" content="https://pratikbase.com/butter-landing/">
+  <meta property="og:title" content="Butter Landing 3D 🧈 — Free Browser Flight & Carrier Landing Simulator">
+  <meta property="og:description" content="Test your pilot skills! Land on a Pacific Aircraft Carrier, San Francisco Bay, or Istanbul Bosphorus in crosswinds. Beat -50 FPM for Pure Butter or get Ryanair Certified!">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&h=630&q=85">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://pratikbase.com/butter-landing/">
+  <meta name="twitter:title" content="Butter Landing 3D 🧈 — Browser Flight & Crosswind Landing Simulator">
+  <meta name="twitter:description" content="Free 3D WebGL flight & landing simulator. No download. Land F-16, A320 & KAAN in storm crosswinds and share your FPM scorecard!">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&h=630&q=85">
+
+  <!-- Schema.org JSON-LD (Global GameApplication + FAQ Rich Snippets) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "Butter Landing 3D — Browser Flight & Crosswind Landing Simulator",
+        "url": "https://pratikbase.com/butter-landing/",
+        "genre": ["Flight Simulator", "Aviation", "Arcade Simulation"],
+        "playMode": "SinglePlayer",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "All (Web Browser, iOS, Android, Windows, macOS)",
+        "inLanguage": ["en", "tr"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free browser-based 3D flight and landing simulator featuring Butter Landing FPM grading, crosswind physics, Aircraft Carrier, San Francisco Bay, and Istanbul Bosphorus maps."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a Butter Landing in aviation?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A 'butter landing' is aviation slang for an ultra-smooth aircraft touchdown—typically below 60 feet per minute (FPM) vertical descent rate—so soft that passengers barely feel the wheels touch the runway."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play Butter Landing 3D on mobile and desktop without downloading?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes! Butter Landing 3D runs directly in any modern web browser using WebGL (Three.js) with zero downloads. It includes full mobile virtual joystick & throttle controls as well as desktop keyboard and gamepad support."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which maps and aircraft are included?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can fly the A320neo Airliner, F-16C Fighting Falcon, and KAAN Stealth Fighter across three iconic 3D maps: Pacific Aircraft Carrier, San Francisco Bay (Golden Gate & SFO), and Istanbul Bosphorus."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Tailwind CSS & Icons & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Three.js WebGL Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    /* Universal scrollbar obliteration - Zero scrollbars anywhere */
+    *, *::before, *::after {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0px !important;
+      height: 0px !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden !important;
+      background-color: #050814;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-mono-hud {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    #gameCanvasWrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Glassmorphism Aviation Panels */
+    .glass-panel {
+      background: rgba(8, 13, 28, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .hud-glass {
+      background: rgba(5, 10, 22, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    /* Selection Cards */
+    .select-card {
+      transition: all 0.18s ease;
+      border: 1.5px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .select-card:hover {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .select-card.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+    }
+    /* Virtual Joystick */
+    #joystickZone {
+      touch-action: none;
+    }
+    /* Custom Throttle Range */
+    input[type="range"].throttle-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].throttle-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+      cursor: pointer;
+    }
+    /* Subtle pulsing glow for Butter CTA */
+    @keyframes butterPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 34px rgba(251, 191, 36, 0.65); }
+    }
+    .btn-butter {
+      animation: butterPulse 2.4s infinite;
+    }
+    /* Horizon Pitch Ladder Center Reticle */
+    .hud-reticle {
+      pointer-events: none;
+      text-shadow: 0 0 8px rgba(34, 211, 238, 0.85);
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+
+  <!-- 3D WebGL Canvas Stage (Live cinematic camera flies even in Lobby!) -->
+  <div id="gameCanvasWrap"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. LOBBY / MAIN MENU OVERLAY (Mobile-First, Zero Overflow) -->
+  <!-- ========================================================================= -->
+  <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 overflow-y-auto bg-gradient-to-b from-[#050814]/80 via-[#050814]/45 to-[#050814]/90">
+    
+    <!-- Top Bar: Brand + Lang Toggle + Leaderboard + Back -->
+    <div class="w-full max-w-5xl mx-auto flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950 flex items-center justify-center text-lg sm:text-xl shadow-lg font-black">
+          🧈
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-black text-base sm:text-xl tracking-tight text-white leading-none">BUTTER LANDING <span class="text-amber-400">3D</span></h1>
+          </div>
+          <p class="text-[10px] sm:text-xs text-slate-300/90 font-medium mt-0.5" data-i18n="subtitle">Browser Flight & Crosswind Landing Simulator</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Language Toggle (EN / TR) -->
+        <button id="btnLangToggle" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg glass-panel hover:bg-slate-800 text-xs font-bold text-amber-300 transition flex items-center gap-1.5" title="Switch Language">
+          <i class="fa-solid fa-globe text-[11px]"></i>
+          <span id="txtLangCode">EN</span>
+        </button>
+
+        <!-- Global Leaderboard Button -->
+        <button onclick="openLeaderboardModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg glass-panel hover:bg-slate-800 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span class="hidden sm:inline" data-i18n="leaderboard">Leaderboard</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button onclick="toggleMute()" class="w-8 h-8 rounded-lg glass-panel hover:bg-slate-800 text-slate-200 flex items-center justify-center text-xs transition" title="Mute/Unmute">
+          <i class="fa-solid fa-volume-high" id="iconLobbyMute"></i>
+        </button>
+
+        <!-- Home Link -->
+        <a href="/" class="w-8 h-8 sm:w-auto sm:px-2.5 sm:py-1.5 rounded-lg glass-panel hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center gap-1 text-xs transition" title="PratikBase">
+          <i class="fa-solid fa-house text-[11px]"></i>
+          <span class="hidden md:inline">PratikBase</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Center Configuration Deck -->
+    <div class="w-full max-w-5xl mx-auto my-auto py-3 sm:py-4 flex flex-col gap-3 sm:gap-4">
+      
+      <!-- Daily Global Challenge Banner -->
+      <div class="glass-panel rounded-2xl p-3 sm:p-4 border-amber-400/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0">
+            🌍
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono-hud font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/20 text-amber-300" data-i18n="dailyBadge">DAILY GLOBAL CHALLENGE</span>
+              <span class="text-[10px] font-mono-hud text-slate-400" id="txtDailyDate">2026-11-29</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-white mt-0.5" id="txtDailyDesc">Pacific Carrier • F-16C • 18kt Crosswind</p>
+          </div>
+        </div>
+        <button onclick="startDailyChallenge()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-300 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-bolt"></i>
+          <span data-i18n="playDaily">Play Daily Challenge</span>
+        </button>
+      </div>
+
+      <!-- Main Config Grid: Maps + Aircraft + Weather/Mode -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        
+        <!-- Left (7 cols): Maps & Aircraft -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          
+          <!-- Map Selection -->
+          <div class="glass-panel rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-map-location-dot text-cyan-400"></i>
+                <span data-i18n="selectMap">SELECT MAP / RUNWAY</span>
+              </span>
+              <span class="text-[10px] font-mono-hud text-cyan-400" id="txtMapDifficulty">EXTREME</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="selectMap('carrier')" id="cardMap_carrier" class="select-card active rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">🚢</span>
+                  <span class="text-[9px] font-mono-hud px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">HARD</span>
+                </div>
+                <span class="text-xs font-extrabold text-white leading-tight" data-i18n="mapCarrier">Aircraft Carrier</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="mapCarrierSub">Short deck • Pacific</span>
+              </button>
+
+              <button onclick="selectMap('sf')" id="cardMap_sf" class="select-card rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">🌉</span>
+                  <span class="text-[9px] font-mono-hud px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">CLASSIC</span>
+                </div>
+                <span class="text-xs font-extrabold text-white leading-tight" data-i18n="mapSF">San Francisco</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="mapSFSub">Golden Gate • SFO 28R</span>
+              </button>
+
+              <button onclick="selectMap('istanbul')" id="cardMap_istanbul" class="select-card rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">🕌</span>
+                  <span class="text-[9px] font-mono-hud px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">SCENIC</span>
+                </div>
+                <span class="text-xs font-extrabold text-white leading-tight" data-i18n="mapIstanbul">Istanbul</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="mapIstanbulSub">Bosphorus • Bridge</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Aircraft Selection -->
+          <div class="glass-panel rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-jet-fighter-up text-amber-400"></i>
+                <span data-i18n="selectAircraft">SELECT AIRCRAFT</span>
+              </span>
+              <span class="text-[10px] font-mono-hud text-amber-300" id="txtAircraftSpec">MACH 2.0 • AFTERBURNER</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="selectAircraft('a320')" id="cardPlane_a320" class="select-card active rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <span class="text-lg">✈️</span>
+                <span class="text-xs font-extrabold text-white leading-tight">A320neo</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="planeA320Sub">Airliner • Smooth</span>
+              </button>
+
+              <button onclick="selectAircraft('f16')" id="cardPlane_f16" class="select-card rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <span class="text-lg">🦅</span>
+                <span class="text-xs font-extrabold text-white leading-tight">F-16C Falcon</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="planeF16Sub">Fighter • Agile</span>
+              </button>
+
+              <button onclick="selectAircraft('kaan')" id="cardPlane_kaan" class="select-card rounded-xl p-2.5 text-left flex flex-col gap-1">
+                <span class="text-lg">⚡</span>
+                <span class="text-xs font-extrabold text-white leading-tight">KAAN Stealth</span>
+                <span class="text-[10px] text-slate-400 leading-tight hidden sm:block" data-i18n="planeKaanSub">5th Gen • Twin AB</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right (5 cols): Atmosphere, Mode & Launch CTA -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">
+          
+          <div class="space-y-3">
+            <!-- Weather / Time -->
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="selectWeather">WEATHER & TIME</span>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="selectWeather('sunset')" id="btnWeather_sunset" class="select-card active rounded-lg py-2 px-1 text-center text-[11px] font-bold flex flex-col items-center gap-0.5">
+                  <span>🌅</span><span data-i18n="wSunset">Sunset</span>
+                </button>
+                <button onclick="selectWeather('day')" id="btnWeather_day" class="select-card rounded-lg py-2 px-1 text-center text-[11px] font-bold flex flex-col items-center gap-0.5">
+                  <span>☀️</span><span data-i18n="wDay">Clear</span>
+                </button>
+                <button onclick="selectWeather('night')" id="btnWeather_night" class="select-card rounded-lg py-2 px-1 text-center text-[11px] font-bold flex flex-col items-center gap-0.5">
+                  <span>🌙</span><span data-i18n="wNight">Night</span>
+                </button>
+                <button onclick="selectWeather('storm')" id="btnWeather_storm" class="select-card rounded-lg py-2 px-1 text-center text-[11px] font-bold flex flex-col items-center gap-0.5">
+                  <span>⛈️</span><span data-i18n="wStorm">Storm</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Flight Mode -->
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="selectMode">FLIGHT MODE</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="selectMode('landing')" id="btnMode_landing" class="select-card active rounded-xl p-2 text-left flex items-center gap-2">
+                  <span class="text-base">🧈</span>
+                  <div>
+                    <div class="text-xs font-bold text-white" data-i18n="modeLanding">Butter Landing</div>
+                    <div class="text-[10px] text-slate-400" data-i18n="modeLandingSub">Final approach score</div>
+                  </div>
+                </button>
+                <button onclick="selectMode('free')" id="btnMode_free" class="select-card rounded-xl p-2 text-left flex items-center gap-2">
+                  <span class="text-base">🌍</span>
+                  <div>
+                    <div class="text-xs font-bold text-white" data-i18n="modeFree">Free Flight</div>
+                    <div class="text-[10px] text-slate-400" data-i18n="modeFreeSub">Fly under bridges!</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pilot Callsign + Assist -->
+            <div class="flex items-center gap-2">
+              <div class="flex-1">
+                <input type="text" id="inputCallsign" maxlength="14" placeholder="Pilot Callsign (e.g. MAVERICK)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono-hud font-bold text-amber-300 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 uppercase">
+              </div>
+              <button onclick="toggleAssist()" id="btnAssistToggle" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0" title="Auto-Stabilizer">
+                <i class="fa-solid fa-shield-halved mr-1"></i><span id="txtAssistState">ASSIST ON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Big Launch Button -->
+          <button onclick="launchFlight()" class="btn-butter w-full py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-base sm:text-lg tracking-wide transition transform active:scale-[0.98] flex items-center justify-center gap-2.5 shadow-xl">
+            <i class="fa-solid fa-plane-departure"></i>
+            <span data-i18n="launchBtn">FLY NOW</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint Strip -->
+    <div class="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-400 shrink-0 pt-1">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span><strong class="text-slate-200 font-mono-hud">W/S</strong> <span data-i18n="hintPitch">Pitch</span></span>
+        <span><strong class="text-slate-200 font-mono-hud">A/D</strong> <span data-i18n="hintRoll">Roll</span></span>
+        <span><strong class="text-slate-200 font-mono-hud">Q/E</strong> <span data-i18n="hintYaw">Yaw</span></span>
+        <span><strong class="text-slate-200 font-mono-hud">Shift/Ctrl</strong> <span data-i18n="hintThrottle">Throttle</span></span>
+        <span><strong class="text-slate-200 font-mono-hud">G</strong> <span data-i18n="hintGear">Gear</span></span>
+        <span><strong class="text-slate-200 font-mono-hud">C</strong> <span data-i18n="hintCam">Cam</span></span>
+      </div>
+      <div class="text-slate-500">PratikBase • 60 FPS WebGL • Zero Download</div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. IN-FLIGHT AVIATION HUD (Clean, Zero Overlap, Mobile & Desktop Ready) -->
+  <!-- ========================================================================= -->
+  <div id="flightHud" class="fixed inset-0 z-20 hidden pointer-events-none select-none">
+    
+    <!-- Top Strip: Compass / Wind / Quick Actions -->
+    <div class="absolute top-2.5 sm:top-4 left-2.5 right-2.5 sm:left-4 sm:right-4 flex items-start justify-between gap-2">
+      
+      <!-- Left: Wind & Runway Distance Pill -->
+      <div class="hud-glass rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-2.5 text-xs font-mono-hud">
+        <div class="flex items-center gap-1.5">
+          <i id="hudWindArrow" class="fa-solid fa-arrow-right text-amber-400 transition-transform duration-300"></i>
+          <div>
+            <div class="text-[9px] text-slate-400 leading-none">WIND</div>
+            <div class="text-xs font-bold text-amber-300 leading-tight" id="hudWindVal">12 KT</div>
+          </div>
+        </div>
+        <div class="w-px h-6 bg-slate-700/80"></div>
+        <div>
+          <div class="text-[9px] text-slate-400 leading-none" data-i18n="hudDist">RWY DIST</div>
+          <div class="text-xs font-bold text-cyan-300 leading-tight" id="hudRwyDist">1.8 km</div>
+        </div>
+      </div>
+
+      <!-- Center: Heading & PAPI Glideslope Indicator -->
+      <div class="hud-glass rounded-xl px-3 py-1.5 flex flex-col items-center">
+        <div class="text-xs sm:text-sm font-mono-hud font-extrabold text-cyan-300 tracking-widest" id="hudHeading">HDG 280°</div>
+        <!-- 4 PAPI Lights -->
+        <div class="flex items-center gap-1.5 mt-1" id="hudPapiLights" title="PAPI Glideslope (2 White + 2 Red = Perfect)">
+          <span class="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Buttons (Cam, Retry, Mute, Menu) -->
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button onclick="cycleCamera()" class="hud-glass hover:bg-slate-800/80 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300 transition flex items-center gap-1" title="Camera (C)">
+          <i class="fa-solid fa-video"></i>
+          <span class="hidden sm:inline" id="txtCamName">CHASE</span>
+        </button>
+        <button onclick="retryApproach()" class="hud-glass hover:bg-slate-800/80 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-300 transition" title="Quick Retry (Space)">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button onclick="toggleMute()" class="hud-glass hover:bg-slate-800/80 rounded-xl w-8 h-8 flex items-center justify-center text-xs text-slate-200 transition">
+          <i class="fa-solid fa-volume-high" id="iconHudMute"></i>
+        </button>
+        <button onclick="returnToLobby()" class="hud-glass hover:bg-red-900/60 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 transition" title="Menu (ESC)">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Callout / Warning Banner (STALL, PULL UP, FLARE, BRIDGE BONUS!) -->
+    <div id="hudAlertBanner" class="hidden absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-mono-hud font-black text-xs sm:text-sm tracking-widest uppercase shadow-xl">
+      STALL WARNING
+    </div>
+
+    <!-- Cockpit / Flight Path Center Reticle -->
+    <div id="hudCenterReticle" class="hud-reticle absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center opacity-75">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-0.5 bg-cyan-400/80"></div>
+        <div class="w-2.5 h-2.5 rounded-full border-2 border-cyan-400"></div>
+        <div class="w-8 h-0.5 bg-cyan-400/80"></div>
+      </div>
+      <div class="text-[10px] font-mono-hud text-cyan-300/90 mt-1" id="hudPitchDeg">0°</div>
+    </div>
+
+    <!-- Left Instrument Tape: Airspeed & Throttle -->
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 hud-glass rounded-xl p-2 sm:p-3 flex flex-col gap-2 font-mono-hud w-20 sm:w-24">
+      <div>
+        <div class="text-[9px] text-slate-400">IAS</div>
+        <div class="text-base sm:text-xl font-black text-cyan-300 leading-none" id="hudSpeed">145</div>
+        <div class="text-[9px] text-slate-500">KTS</div>
+      </div>
+      <div class="h-px bg-slate-700/70"></div>
+      <div>
+        <div class="text-[9px] text-slate-400">THR</div>
+        <div class="text-xs sm:text-sm font-bold text-amber-400 leading-none" id="hudThrottle">65%</div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+          <div id="hudThrottleBar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-red-500 transition-all duration-75" style="width: 65%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Instrument Tape: Altitude & Vertical Speed (FPM) -->
+    <div class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 hud-glass rounded-xl p-2 sm:p-3 flex flex-col gap-2 font-mono-hud w-22 sm:w-28 text-right">
+      <div>
+        <div class="text-[9px] text-slate-400">ALT (AGL)</div>
+        <div class="text-base sm:text-xl font-black text-emerald-300 leading-none" id="hudAlt">350</div>
+        <div class="text-[9px] text-slate-500">FT</div>
+      </div>
+      <div class="h-px bg-slate-700/70"></div>
+      <div>
+        <div class="text-[9px] text-slate-400">V/S (FPM)</div>
+        <div class="text-xs sm:text-sm font-bold text-white leading-none" id="hudFpm">-420</div>
+        <div class="text-[9px] text-slate-500">FT/MIN</div>
+      </div>
+    </div>
+
+    <!-- Bottom Center Status Pills (Gear / Flaps / Brake / Stunt Score) -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 hidden sm:flex items-center gap-2 pointer-events-auto">
+      <button onclick="toggleGear()" id="pillGear" class="hud-glass px-3 py-1.5 rounded-lg text-[11px] font-mono-hud font-bold text-emerald-400 border-emerald-500/40">
+        GEAR: DOWN (G)
+      </button>
+      <button onclick="toggleFlaps()" id="pillFlaps" class="hud-glass px-3 py-1.5 rounded-lg text-[11px] font-mono-hud font-bold text-cyan-300">
+        FLAPS: FULL (B)
+      </button>
+      <button onclick="toggleInvertPitch()" id="pillInvert" class="hud-glass px-3 py-1.5 rounded-lg text-[11px] font-mono-hud font-bold text-slate-300">
+        PITCH: SIM
+      </button>
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS (Visible on Touch / Small Screens) -->
+    <div id="mobileControls" class="fixed inset-x-0 bottom-0 pb-4 px-4 flex items-end justify-between pointer-events-none sm:hidden">
+      
+      <!-- Left: Virtual Flight Stick -->
+      <div id="joystickZone" class="relative w-32 h-32 rounded-full bg-slate-900/45 border-2 border-cyan-400/40 backdrop-blur-sm pointer-events-auto flex items-center justify-center">
+        <div class="absolute inset-3 rounded-full border border-dashed border-cyan-400/20 pointer-events-none"></div>
+        <div id="joystickKnob" class="w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-500 border-2 border-white shadow-[0_0_16px_rgba(34,211,238,0.7)] pointer-events-none transition-transform duration-75"></div>
+      </div>
+
+      <!-- Center Mini Action Buttons -->
+      <div class="flex flex-col items-center gap-1.5 pointer-events-auto mb-1">
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleGear()" id="mobBtnGear" class="px-2.5 py-1.5 rounded-lg hud-glass text-[10px] font-mono-hud font-bold text-emerald-400">GEAR</button>
+          <button onclick="toggleFlaps()" id="mobBtnFlaps" class="px-2.5 py-1.5 rounded-lg hud-glass text-[10px] font-mono-hud font-bold text-cyan-300">FLAP</button>
+        </div>
+      </div>
+
+      <!-- Right: Vertical Throttle Slider -->
+      <div class="flex flex-col items-center gap-1.5 pointer-events-auto">
+        <span class="text-[9px] font-mono-hud font-bold text-amber-300">THR</span>
+        <div class="h-32 w-10 flex items-center justify-center">
+          <input type="range" id="mobThrottleSlider" min="0" max="100" value="65" class="throttle-slider w-32 -rotate-90">
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. BUTTER LANDING SCORECARD MODAL (Viral Shareable Result!) -->
+  <!-- ========================================================================= -->
+  <div id="scoreModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md glass-panel border-2 border-amber-400/60 rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center my-auto">
+      
+      <!-- Rank Badge Emoji -->
+      <div id="resEmoji" class="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-4xl shadow-lg mb-2">
+        🧈
+      </div>
+
+      <span id="resRankTag" class="text-[11px] font-mono-hud font-black uppercase tracking-widest px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 mb-1">
+        S+ RANK • TOP 1%
+      </span>
+      <h2 id="resHeadline" class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+        PURE BUTTER!
+      </h2>
+      <p id="resSubline" class="text-xs text-slate-300 mt-1 mb-4">
+        Passengers didn't even feel the wheels touch down!
+      </p>
+
+      <!-- Big Score & Telemetry Grid -->
+      <div class="w-full grid grid-cols-3 gap-2 mb-4 font-mono-hud">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-[9px] text-slate-400 uppercase">TOUCHDOWN</div>
+          <div class="text-base sm:text-lg font-black text-amber-400" id="resFpm">-38 fpm</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-[9px] text-slate-400 uppercase">G-FORCE</div>
+          <div class="text-base sm:text-lg font-black text-cyan-300" id="resGForce">1.08 G</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-[9px] text-slate-400 uppercase">SCORE</div>
+          <div class="text-base sm:text-lg font-black text-emerald-400" id="resTotalScore">98 / 100</div>
+        </div>
+      </div>
+
+      <!-- Centerline & Wind Details -->
+      <div class="w-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mb-4 text-xs flex items-center justify-between text-slate-300 font-mono-hud">
+        <span id="resMetaMap">🚢 Carrier • A320neo</span>
+        <span id="resMetaCenter" class="text-cyan-300">Centerline: 1.2m</span>
+      </div>
+
+      <!-- Submit to Global Leaderboard Status -->
+      <div id="resLeaderboardStatus" class="w-full text-[11px] font-semibold text-emerald-400 mb-4 hidden">
+        <i class="fa-solid fa-check-circle mr-1"></i> Score saved to Global Leaderboard!
+      </div>
+
+      <!-- Viral Share & Action Buttons -->
+      <div class="w-full grid grid-cols-2 gap-2 mb-2.5">
+        <button onclick="downloadScorecardPNG()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="btnSaveCard">Save Card (PNG)</span>
+        </button>
+        <button onclick="shareScoreText()" class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-share-nodes"></i>
+          <span data-i18n="btnShare">Share Score</span>
+        </button>
+      </div>
+
+      <div class="w-full grid grid-cols-2 gap-2">
+        <button onclick="retryApproach()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span data-i18n="btnRetry">Fly Again</span>
+        </button>
+        <button onclick="returnToLobby()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+          <span data-i18n="btnMenu">Main Menu</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 4. GLOBAL LEADERBOARD MODAL (Live Firebase RTDB) -->
+  <!-- ========================================================================= -->
+  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg glass-panel border border-cyan-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[86vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🏆</span>
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-white leading-none" data-i18n="lbTitle">Global Butter Leaderboard</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="lbSub">Softest touchdowns worldwide (live)</p>
+          </div>
+        </div>
+        <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <div class="text-center py-8 text-xs text-slate-400">Loading global pilots...</div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 mt-3 text-center text-[11px] text-slate-400">
+        Land under <strong class="text-amber-300">-60 fpm</strong> on any runway to climb the global ranks!
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Export Canvas for PNG Scorecard -->
+  <canvas id="scorecardCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 border border-amber-400/50 text-amber-300 text-xs font-bold shadow-2xl">
+    Copied to clipboard!
+  </div>
+
+  <!-- Main 3D Flight & Physics Engine -->
+  <script src="/butter-landing/game.js"></script>
+  <!-- PratikBase Live Analytics Tracker -->
+  <script src="/assets/tracker.js" defer></script>
+</body>
+</html>
