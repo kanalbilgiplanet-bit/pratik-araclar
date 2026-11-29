@@ -193,23 +193,23 @@
   <!-- ========================================================================= -->
   <!-- 1. AAA CINEMATIC LOBBY OVERLAY (Responsive Desktop + Mobile Portrait) -->
   <!-- ========================================================================= -->
-  <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 overflow-y-auto pointer-events-none">
+  <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto pointer-events-none bg-[#060914]">
     
-    <!-- Cinematic AAA Movie-Poster Backdrop Scrims (Deep twilight top + warm amber horizon + crisp text contrast!) -->
-    <div id="lobbyBackdropImg" class="fixed inset-0 bg-cover bg-center opacity-55 transition-all duration-700 pointer-events-none -z-20" style="background-image: url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1920&q=85');"></div>
-    <div class="fixed inset-0 bg-gradient-to-b from-[#060914]/92 via-[#091124]/55 to-[#060914]/95 pointer-events-none -z-10"></div>
-    <div class="fixed inset-0 bg-gradient-to-r from-[#060914]/88 via-transparent to-[#060914]/88 pointer-events-none -z-10"></div>
+    <!-- Clean 100% Opaque Cinematic Backdrop (Zero double-exposure with 3D runway!) -->
+    <div id="lobbyBackdropImg" class="fixed inset-0 bg-cover bg-center opacity-100 transition-all duration-700 pointer-events-none -z-20" style="background-image: url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1920&q=85');"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-[#060914]/90 via-[#081022]/55 to-[#060914]/95 pointer-events-none -z-10"></div>
+    <div class="fixed inset-0 bg-gradient-to-r from-[#060914]/88 via-[#060914]/25 to-[#060914]/88 pointer-events-none -z-10"></div>
 
     <!-- Top Header Row -->
-    <div class="w-full flex items-start justify-between gap-2 pointer-events-auto">
+    <div class="w-full flex items-start justify-between gap-2 pointer-events-auto shrink-0">
       
       <!-- Brand Identity -->
       <div>
-        <div class="flex items-center gap-2 text-[10px] font-mono-hud font-bold tracking-[0.22em] text-orange-300/90 uppercase">
+        <div class="flex items-center gap-2 text-[10px] font-mono-hud font-bold tracking-[0.22em] text-orange-300 uppercase">
           <span class="w-4 h-px bg-orange-400"></span>
           <span data-i18n="eyebrow">PHOTOREALISTIC FLIGHT SIMULATOR</span>
         </div>
-        <h1 class="text-2xl sm:text-5xl font-black tracking-tight text-white leading-none mt-1">
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-none mt-1">
           Butter Landing <span class="text-orange-400">3D</span>
         </h1>
         <div class="text-[11px] sm:text-xs font-mono-hud tracking-[0.18em] text-slate-300/90 uppercase mt-1" id="lobbyRegionSubtitle">
@@ -374,7 +374,7 @@
       </div>
       <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 max-w-2xl">
         <button onclick="selectAircraft('b737')" id="fleet_b737" class="fleet-card active group relative overflow-hidden rounded-2xl text-left flex flex-col h-24 sm:h-28">
-          <img src="https://images.unsplash.com/photo-1583500178690-f7fd59cc1062?auto=format&fit=crop&w=480&q=80" alt="Boeing 737-800" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
+          <img src="https://images.unsplash.com/photo-1556388158-158ea5ccacbd?auto=format&fit=crop&w=480&q=80" alt="Boeing 737-800" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
           <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
           <div class="relative p-2.5 sm:p-3 flex flex-col justify-between h-full">
             <div class="flex items-center justify-between">
