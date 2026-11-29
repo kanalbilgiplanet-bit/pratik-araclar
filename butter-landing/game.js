@@ -78,6 +78,19 @@ const I18N = {
     subA320: 'Fly-by-wire smooth',
     subB787: 'Dreamliner heavy jet',
     runwaySub: 'Full takeoff & circuit',
+    vrefSub: 'Vref Full Flap',
+    regionSubs: {
+      sf: 'SAN FRANCISCO BAY • REAL SATELLITE TERRAIN',
+      istanbul: 'ISTANBUL MARMARA & BOSPHORUS • REAL SATELLITE'
+    },
+    atcTowerNames: { sf: '📻 SAN FRANCISCO TOWER', istanbul: '📻 ISTANBUL TOWER' },
+    atcMsgs: {
+      takeoff: (rwy, w) => `Runway ${rwy}, wind ${w} knots, cleared for takeoff!`,
+      airborne: () => `Airborne confirmed. Climb and maintain safe altitude, good flight Captain!`,
+      approach: (rwy, w) => `Cleared to land Runway ${rwy}, crosswind ${w} knots. Watch your flare!`,
+      city: () => `City overflight approved at 1,000 feet. Enjoy the skyline Captain!`,
+      landed: (score) => score >= 85 ? `Textbook butter landing Captain! Welcome to the terminal!` : `Touchdown confirmed, taxi to gate when able.`
+    },
     fleetBadges: { b737: 'COMMERCIAL AIRLINER', a320: 'FLY-BY-WIRE AIRLINER', b787: 'WIDEBODY LONG-HAUL' },
     fleetDescs: {
       b737: "The world's most iconic twin-engine narrowbody jet. Balanced roll authority and classic flare feel for sub-50 FPM butter landings.",
@@ -172,6 +185,19 @@ const I18N = {
     subA320: 'Akıcı fly-by-wire',
     subB787: 'Uzun menzil Dreamliner',
     runwaySub: 'Tam kalkış ve tur uçuşu',
+    vrefSub: 'Tam Flap Yaklaşma',
+    regionSubs: {
+      sf: 'SAN FRANCISCO KÖRFEZİ • GERÇEK UYDU HARİTASI',
+      istanbul: 'İSTANBUL MARMARA & BOĞAZ • GERÇEK UYDU HARİTASI'
+    },
+    atcTowerNames: { sf: '📻 SAN FRANCISCO KULE', istanbul: '📻 İSTANBUL KULE' },
+    atcMsgs: {
+      takeoff: (rwy, w) => `Pist ${rwy}, rüzgâr ${w} knot, kalkış serbest kaptan!`,
+      airborne: () => `Tırmanış onaylandı, güvenli irtifaya çıkın, iyi uçuşlar kaptan!`,
+      approach: (rwy, w) => `Pist ${rwy} iniş serbest, yan rüzgâr ${w} knot. Palye için hazır olun!`,
+      city: () => `Şehir üstü serbest uçuş onaylandı, irtifa 1000 feet. İyi seyirler kaptan!`,
+      landed: (score) => score >= 85 ? `Tereyağı gibi harika iniş kaptan! Terminale hoş geldiniz!` : `Teker koyuldu kaptan, taksi yolundan kapıya bekleniyorsunuz.`
+    },
     fleetBadges: { b737: 'YOLCU UÇAĞI', a320: 'FLY-BY-WIRE YOLCU', b787: 'GENİŞ GÖVDE JET' },
     fleetDescs: {
       b737: 'Dünyanın en yaygın çift motorlu yolcu jeti. Dengeli kanat hakimiyeti ve klasik palye hissiyle tereyağı gibi (-50 FPM altı) inişler için ideal.',
@@ -1698,11 +1724,14 @@ function resetAircraftTransform() {
   state.engineN1 = state.throttle;
   state.autoApproach = false;
   state.paused = false;
+  state.atcTakeoffSent = false;
+  state.atcClimbSent = false;
   state.camOrbitYaw = 0;
   state.camOrbitPitch = 0.14;
   state.camZoom = 42;
   document.getElementById('pauseModal')?.classList.add('hidden');
   document.getElementById('autoApproachCard')?.classList.add('hidden');
+  document.getElementById('atcRadioBar')?.classList.add('hidden');
 
   const mobSlider = document.getElementById('mobThrottleSlider');
   if (mobSlider) mobSlider.value = Math.round(state.throttle * 100);
@@ -1740,6 +1769,16 @@ function launchFlight() {
 
   applyLanguage();
   if (engineGain && !state.muted) engineGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.25);
+
+  // Trigger opening ATC Tower Radio Clearance!
+  setTimeout(() => {
+    if (state.phase !== 'flying') return;
+    const apInfo = AIRPORTS[state.map];
+    const w = Math.abs(state.crosswind);
+    if (state.startMode === 'approach') transmitAtc(I18N[state.lang].atcMsgs.approach(apInfo.rwyName, w));
+    else if (state.startMode === 'free') transmitAtc(I18N[state.lang].atcMsgs.city());
+    else { state.atcTakeoffSent = true; transmitAtc(I18N[state.lang].atcMsgs.takeoff(apInfo.rwyName, w)); }
+  }, 650);
 }
 
 function skipTutorial() {
@@ -1982,6 +2021,12 @@ function updateFlightPhysics(dt) {
       const aglFt = Math.max(0, (state.pos.y - 0.5) * 3.28084);
       checkGpwsCallouts(aglFt);
 
+      // Climbout ATC Clearance when passing 80 ft after runway takeoff
+      if (!state.atcClimbSent && state.startMode === 'runway' && aglFt > 85) {
+        state.atcClimbSent = true;
+        transmitAtc(I18N[state.lang].atcMsgs.airborne());
+      }
+
       // Touchdown Detection
       if (state.pos.y <= 0.65) {
         const overRwyX = Math.abs(state.pos.x) <= (ap.runwayWidth / 2 + 4);
@@ -2084,6 +2129,7 @@ function handleRunwayTouchdown(ap) {
   } else if (rankKey === 'ryanair') {
     showHudAlert(`💀 RYANAIR CERTIFIED! -${fpm} FPM`, 'bg-red-500 text-white');
   }
+  transmitAtc(I18N[state.lang].atcMsgs.landed(totalScore));
 
   state.phase = 'rollout';
   state.rolloutTimer = 0;
@@ -2584,6 +2630,49 @@ function checkGpwsCallouts(aglFt) {
   }
 }
 
+function playRadioSquelch() {
+  if (!audioCtx || state.muted) return;
+  try {
+    const len = Math.floor(audioCtx.sampleRate * 0.14);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.55;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = 1.8;
+    const g = audioCtx.createGain(); g.gain.value = 0.22;
+    src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  } catch (e) {}
+}
+
+let atcHideTimer = null;
+function transmitAtc(msg) {
+  if (!msg) return;
+  const bar = document.getElementById('atcRadioBar');
+  const spk = document.getElementById('atcSpeaker');
+  const txt = document.getElementById('atcMessage');
+  const towerName = (I18N[state.lang].atcTowerNames && I18N[state.lang].atcTowerNames[state.map]) || '📻 ATC TOWER';
+  if (bar && spk && txt) {
+    spk.textContent = towerName;
+    txt.textContent = `"${msg}"`;
+    bar.classList.remove('hidden');
+    clearTimeout(atcHideTimer);
+    atcHideTimer = setTimeout(() => bar.classList.add('hidden'), 5200);
+  }
+  playRadioSquelch();
+  if (!state.muted && 'speechSynthesis' in window) {
+    try {
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = state.lang === 'tr' ? 'tr-TR' : 'en-US';
+      u.rate = 1.08; u.pitch = 0.92; u.volume = 0.78;
+      u.onend = () => playRadioSquelch();
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+}
+
 function speakCallout(text) {
   if (state.muted || !('speechSynthesis' in window)) return;
   try {
@@ -2894,7 +2983,7 @@ function syncLobbyUI() {
   ['approach', 'runway', 'free'].forEach(md => document.getElementById('btnStart_' + md)?.classList.toggle('active', state.startMode === md));
 
   const dict = I18N[state.lang];
-  document.getElementById('lobbyRegionSubtitle').textContent = ap.subtitle;
+  document.getElementById('lobbyRegionSubtitle').textContent = (dict.regionSubs && dict.regionSubs[state.map]) || ap.subtitle;
   document.getElementById('txtFinalSub').textContent = ap.finalSub;
   const rwySubEl = document.getElementById('txtRunwaySub');
   if (rwySubEl && dict.runwaySub) rwySubEl.textContent = dict.runwaySub;
@@ -2964,7 +3053,11 @@ function cycleCamera() {
 }
 function toggleAutoApproach() {
   state.autoApproach = !state.autoApproach;
-  if (state.autoApproach) playHydraulicServo();
+  if (state.autoApproach) {
+    playHydraulicServo();
+    const ap = AIRPORTS[state.map];
+    transmitAtc(I18N[state.lang].atcMsgs.approach(ap.rwyName, Math.abs(state.crosswind)));
+  }
 }
 function pauseFlight() {
   state.paused = true;
