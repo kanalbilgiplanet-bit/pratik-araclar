@@ -195,9 +195,9 @@
   <!-- ========================================================================= -->
   <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 overflow-y-auto pointer-events-none">
     
-    <!-- Gradient readability vignette -->
-    <div class="fixed inset-0 bg-gradient-to-r from-[#060913]/85 via-[#060913]/25 to-[#060913]/85 pointer-events-none -z-10"></div>
-    <div class="fixed inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#060913]/95 via-[#060913]/60 to-transparent pointer-events-none -z-10"></div>
+    <!-- Subtle cinematic readability vignette (keeps center 3D aircraft & sky bright and vivid!) -->
+    <div class="fixed inset-0 bg-gradient-to-r from-[#060913]/72 via-transparent to-[#060913]/72 pointer-events-none -z-10"></div>
+    <div class="fixed inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#060913]/90 via-[#060913]/45 to-transparent pointer-events-none -z-10"></div>
 
     <!-- Top Header Row -->
     <div class="w-full flex items-start justify-between gap-2 pointer-events-auto">
@@ -443,11 +443,59 @@
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
       </div>
+
+      <!-- 1-Click Auto-Approach Pill (İNİŞE GEÇ) -->
+      <button onclick="toggleAutoApproach()" id="btnAutoApproach" class="pointer-events-auto hidden mt-0.5 px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono-hud font-black text-[11px] tracking-wider shadow-lg shadow-emerald-500/30 transition transform active:scale-95">
+        İNİŞE GEÇ
+      </button>
+
+      <!-- Live Autopilot Guidance Card (Shown when İNİŞE GEÇ is active!) -->
+      <div id="autoApproachCard" class="hidden pointer-events-auto mt-0.5 hud-glass border-emerald-400/40 rounded-2xl px-3.5 py-2 flex items-center gap-3 shadow-2xl">
+        <div id="apDirArrow" class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-sm transition-transform duration-150">
+          <i class="fa-solid fa-arrow-up"></i>
+        </div>
+        <div class="text-left">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-white" id="apDirText">Piste hizalan</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 font-mono-hud text-[9px] font-black text-emerald-300" id="apAutoThrBadge">OTO GAZ</span>
+          </div>
+          <div class="text-[10px] font-mono-hud text-slate-300 mt-0.5" id="apMetaText">2.4 km • 142 kt</div>
+        </div>
+        <button onclick="toggleAutoApproach()" class="w-6 h-6 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs ml-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- Top Right: Camera Bar & Quick Actions -->
+    <!-- Top Right: 7-Icon Camera Bar + Utility Buttons -->
     <div class="absolute top-3 right-3 flex items-center gap-1.5 pointer-events-auto">
-      <button onclick="cycleCamera()" class="hud-glass hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono-hud font-bold text-emerald-300 flex items-center gap-1.5 transition" title="Camera (C)">
+      <!-- 7-Camera Sleek Pill Bar (Desktop) -->
+      <div id="camBar" class="hidden md:flex items-center gap-0.5 hud-glass rounded-2xl p-1 text-xs font-mono-hud">
+        <button onclick="setCameraMode(1)" data-cam="1" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Cockpit (Alt+1)">
+          <i class="fa-solid fa-window-maximize text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+        <button onclick="setCameraMode(0)" data-cam="0" class="cam-btn active px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 transition flex items-center gap-1.5" title="Follow (Alt+2)">
+          <i class="fa-solid fa-plane text-[11px]"></i><span class="cam-lbl font-bold text-[11px]">TAKİP</span>
+        </button>
+        <button onclick="setCameraMode(2)" data-cam="2" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Wing (Alt+3)">
+          <i class="fa-solid fa-jet-fighter text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+        <button onclick="setCameraMode(4)" data-cam="4" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Orbit (Alt+4)">
+          <i class="fa-solid fa-rotate text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+        <button onclick="setCameraMode(5)" data-cam="5" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Flyby (Alt+5)">
+          <i class="fa-solid fa-forward text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+        <button onclick="setCameraMode(3)" data-cam="3" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Tower (Alt+6)">
+          <i class="fa-solid fa-tower-observation text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+        <button onclick="setCameraMode(6)" data-cam="6" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Top-Down (Alt+7)">
+          <i class="fa-solid fa-crosshairs text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
+        </button>
+      </div>
+
+      <!-- Compact Mobile Cam Cycle Button -->
+      <button onclick="cycleCamera()" class="md:hidden hud-glass hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono-hud font-bold text-emerald-300 flex items-center gap-1 transition" title="Camera (C)">
         <i class="fa-solid fa-video text-[11px]"></i>
         <span class="hidden sm:inline" id="txtCamName">FOLLOW</span>
       </button>
@@ -676,6 +724,23 @@
       <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
         <div class="text-center py-8 text-xs text-slate-400">Loading global pilots...</div>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 5. AUTO-PAUSE OVERLAY (Triggered when switching tabs/windows!) -->
+  <!-- ========================================================================= -->
+  <div id="pauseModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-dark border border-orange-400/40 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-2xl">⏸️</div>
+      <h3 class="text-2xl font-black text-white tracking-tight" data-i18n="pauseTitle">FLIGHT PAUSED</h3>
+      <p class="text-xs text-slate-300" data-i18n="pauseSub">Simulation paused automatically while you were away. Your aircraft is safe!</p>
+      <button onclick="resumeFlight()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-sm transition shadow-lg">
+        <i class="fa-solid fa-play mr-1.5"></i> <span data-i18n="pauseResume">Resume Flight</span>
+      </button>
+      <button onclick="returnToLobby()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+        <span data-i18n="btnMenu">Main Menu</span>
+      </button>
     </div>
   </div>
 

@@ -52,9 +52,9 @@ const I18N = {
     lbSaved: 'Score saved to Global Leaderboard!',
     centerline: 'Centerline',
     windShort: 'WIND',
-    assisted: 'ASSISTED',
+    assisted: 'AUTOPILOT',
     manual: 'MANUAL',
-    assistBtnOn: 'ASSIST: ON',
+    assistBtnOn: 'AUTOPILOT: ON',
     assistBtnOff: 'MANUAL',
     gearDown: 'GEAR ▼',
     gearUp: 'GEAR ▲',
@@ -63,7 +63,15 @@ const I18N = {
     pitchSim: 'PITCH: SIM',
     pitchArcade: 'PITCH: ARCADE',
     thrShort: 'THR',
-    cams: ['FOLLOW', 'COCKPIT', 'WING', 'TOWER'],
+    cams: ['FOLLOW', 'COCKPIT', 'WING', 'TOWER', 'ORBIT', 'FLYBY', 'TOP'],
+    autoApproachBtn: 'AUTO LAND',
+    apAutoThr: 'AUTO THR',
+    apTurnRight: 'Turn right · align runway',
+    apTurnLeft: 'Turn left · align runway',
+    apAligned: 'On centerline · descend',
+    pauseTitle: 'FLIGHT PAUSED',
+    pauseSub: 'Simulation paused automatically while you were away. Your aircraft is safe!',
+    pauseResume: 'Resume Flight',
     callsignPlaceholder: 'PILOT CALLSIGN',
     stallWarn: '⚠️ STALL — ADD THROTTLE',
     crashReasons: {
@@ -126,9 +134,9 @@ const I18N = {
     lbSaved: 'Skorun Global Liderlik Tablosuna kaydedildi!',
     centerline: 'Pist Sapması',
     windShort: 'RÜZGÂR',
-    assisted: 'DESTEKLİ UÇUŞ',
+    assisted: 'OTOPİLOT',
     manual: 'MANUEL',
-    assistBtnOn: 'DESTEK: AÇIK',
+    assistBtnOn: 'OTOPİLOT: AÇIK',
     assistBtnOff: 'MANUEL',
     gearDown: 'TEKER ▼',
     gearUp: 'TEKER ▲',
@@ -137,7 +145,15 @@ const I18N = {
     pitchSim: 'BURUN: SİM',
     pitchArcade: 'BURUN: KOLAY',
     thrShort: 'GAZ',
-    cams: ['TAKİP', 'KOKPİT', 'KANAT', 'KULE'],
+    cams: ['TAKİP', 'KOKPİT', 'KANAT', 'KULE', 'SERBEST', 'GEÇİŞ', 'ÜSTTEN'],
+    autoApproachBtn: 'İNİŞE GEÇ',
+    apAutoThr: 'OTO GAZ',
+    apTurnRight: 'Sağa dön · piste hizalan',
+    apTurnLeft: 'Sola dön · piste hizalan',
+    apAligned: 'Pist hattında · alçal',
+    pauseTitle: 'UÇUŞ DURAKLATILDI',
+    pauseSub: 'Başka pencereye geçtiğiniz için uçuş otomatik duraklatıldı. Uçağınız güvende!',
+    pauseResume: 'Uçuşa Devam Et',
     callsignPlaceholder: 'PİLOT ADIN (ÖR: KARTAL)',
     stallWarn: '⚠️ STALL — GAZ VER!',
     crashReasons: {
@@ -284,10 +300,12 @@ const state = {
   invertPitch: false,
   muted: false,
   isDaily: false,
+  paused: false,
+  autoApproach: false,
 
   phase: 'lobby', // 'lobby' | 'flying' | 'rollout' | 'ended'
   camMode: 0,
-  camNames: ['FOLLOW', 'COCKPIT', 'WING', 'TOWER'],
+  camNames: ['FOLLOW', 'COCKPIT', 'WING', 'TOWER', 'ORBIT', 'FLYBY', 'TOP'],
 
   pos: new THREE.Vector3(0, 115, 1650),
   vel: new THREE.Vector3(0, -2, -73),
@@ -296,6 +314,7 @@ const state = {
   yaw: 0,
   speed: 73,
   throttle: 0.62,
+  engineN1: 0.62, // Actual spooling turbine power (realistic lag behind throttle lever!)
   gearDown: true,
   flapsFull: true,
   onGround: false,
@@ -337,7 +356,22 @@ const gltfLoader = new GLTFLoader();
 // ============================================================================
 // 4. INITIALIZATION
 // ============================================================================
+function detectInitialLanguage() {
+  try {
+    const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (lang.startsWith('tr') || tz === 'Europe/Istanbul' || tz === 'Asia/Istanbul') {
+      return 'tr';
+    }
+  } catch (e) {}
+  return 'en';
+}
+
 async function init() {
+  state.lang = detectInitialLanguage();
+  // Default Istanbul for TR visitors, San Francisco for global visitors!
+  if (state.lang === 'tr') state.map = 'istanbul';
+
   const savedCallsign = localStorage.getItem('butter_callsign') || '';
   const cEl = document.getElementById('inputCallsign');
   if (cEl && savedCallsign) cEl.value = savedCallsign;
@@ -1466,9 +1500,14 @@ function resetAircraftTransform() {
   state.rolloutTimer = 0;
   state.lastCalloutAlt = 999;
   state.gearAnim = state.gearDown ? 1.0 : 0.0;
+  state.engineN1 = state.throttle;
+  state.autoApproach = false;
+  state.paused = false;
   state.camOrbitYaw = 0;
   state.camOrbitPitch = 0.14;
   state.camZoom = 42;
+  document.getElementById('pauseModal')?.classList.add('hidden');
+  document.getElementById('autoApproachCard')?.classList.add('hidden');
 
   const mobSlider = document.getElementById('mobThrottleSlider');
   if (mobSlider) mobSlider.value = Math.round(state.throttle * 100);
@@ -1628,9 +1667,16 @@ function updateFlightPhysics(dt) {
   rollIn = Math.max(-1, Math.min(1, rollIn));
 
   if (state.phase === 'flying') {
+    // Realistic Jet Turbine Spool-Up / Spool-Down Inertia (~3.5s full spool, never instant!)
+    const spoolRate = state.throttle > state.engineN1 ? 0.28 : 0.36;
+    state.engineN1 += Math.sign(state.throttle - state.engineN1) * Math.min(Math.abs(state.throttle - state.engineN1), spoolRate * dt);
+
     if (state.onGround) {
-      // Runway Takeoff Roll Physics (with gentle centerline tracking when Assisted)
-      const accel = state.throttle * 24 - (state.speed * 0.08);
+      // Realistic Heavy-Jet Runway Takeoff Mass Acceleration (B737/A320 ~20s to Vr, B787 heavier!)
+      const massAccel = state.aircraft === 'b787' ? 4.4 : 5.4;
+      const rollingDrag = state.speed * 0.018;
+      const brakeDrag = state.throttle < 0.05 ? 6.5 : 0;
+      const accel = Math.pow(state.engineN1, 1.35) * massAccel - rollingDrag - brakeDrag;
       state.speed = Math.max(0, Math.min(fl.maxSpeed, state.speed + accel * dt));
       state.yaw += (yawIn * 0.45 + rollIn * 0.22) * dt;
       if (state.assist && Math.abs(yawIn) < 0.05 && Math.abs(rollIn) < 0.05) {
@@ -1640,7 +1686,7 @@ function updateFlightPhysics(dt) {
       state.roll = THREE.MathUtils.lerp(state.roll, 0, 6 * dt);
 
       if (state.speed > 62 && pitchIn > 0.1) {
-        state.pitch = Math.min(0.26, state.pitch + pitchIn * 0.55 * dt);
+        state.pitch = Math.min(0.26, state.pitch + pitchIn * 0.45 * dt);
         if (state.pitch > 0.08) {
           state.onGround = false;
         }
@@ -1653,12 +1699,42 @@ function updateFlightPhysics(dt) {
       state.pos.addScaledVector(state.vel, dt);
       state.pos.y = 0.5;
     } else {
+      // Auto-Approach Autopilot (İNİŞE GEÇ) Guidance when active and pilot releases controls
+      if (state.autoApproach) {
+        // Target point on runway approach centerline
+        const aimZ = state.pos.z > 200 ? -120 : -500;
+        const dx = 0 - state.pos.x;
+        const dz = aimZ - state.pos.z;
+        const desiredYaw = Math.atan2(-dx, -dz);
+        let yawErr = desiredYaw - state.yaw;
+        while (yawErr > Math.PI) yawErr -= Math.PI * 2;
+        while (yawErr < -Math.PI) yawErr += Math.PI * 2;
+
+        // Auto-Throttle (OTO GAZ) holds smooth approach speed + deploys flaps & gear automatically
+        const targetThr = state.pos.z < 120 ? 0.32 : 0.56;
+        state.throttle = THREE.MathUtils.lerp(state.throttle, targetThr, 1.5 * dt);
+        if (!state.flapsFull) { state.flapsFull = true; updateSystemsUI(); }
+        if (!state.gearDown && Math.hypot(dx, dz) < 3500) { state.gearDown = true; playHydraulicServo(); updateSystemsUI(); }
+
+        if (Math.abs(rollIn) < 0.05) {
+          const targetRoll = Math.max(-0.38, Math.min(0.38, yawErr * 1.4));
+          state.roll = THREE.MathUtils.lerp(state.roll, targetRoll, 2.2 * dt);
+        }
+        if (Math.abs(pitchIn) < 0.05) {
+          const distRunway = Math.max(50, state.pos.z + 200);
+          const idealAlt = Math.max(4, distRunway * 0.062); // ~3.5° glideslope
+          const altErr = idealAlt - state.pos.y;
+          const targetPitch = state.pos.y < 14 ? 0.045 : Math.max(-0.14, Math.min(0.10, altErr * 0.0025 - 0.025));
+          state.pitch = THREE.MathUtils.lerp(state.pitch, targetPitch, 1.8 * dt);
+        }
+      }
+
       // Airborne Aerodynamics
       state.pitch += pitchIn * fl.pitchRate * dt;
       state.roll += rollIn * fl.rollRate * dt;
       state.yaw += yawIn * fl.yawRate * dt;
 
-      if (state.assist) {
+      if (state.assist && !state.autoApproach) {
         if (Math.abs(rollIn) < 0.05) state.roll *= Math.pow(0.20, dt);
         if (Math.abs(pitchIn) < 0.05) state.pitch = THREE.MathUtils.lerp(state.pitch, -0.015, 0.35 * dt);
       }
@@ -1667,9 +1743,11 @@ function updateFlightPhysics(dt) {
       state.roll = Math.max(-1.05, Math.min(1.05, state.roll));
       state.yaw += Math.sin(state.roll) * 0.55 * dt;
 
-      const targetSpd = fl.minSpeed * 0.65 + state.throttle * (fl.maxSpeed - fl.minSpeed * 0.65);
+      // Speed responds smoothly to ACTUAL spooled engineN1 (realistic turbine inertia!)
+      const targetSpd = fl.minSpeed * 0.65 + state.engineN1 * (fl.maxSpeed - fl.minSpeed * 0.65);
       let drag = 1.0 + (state.flapsFull ? 0.20 : 0) + (state.gearDown ? 0.10 : 0);
-      state.speed += ((targetSpd / drag) - state.speed) * (fl.accel * 0.022) * dt - Math.sin(state.pitch) * 16.5 * dt;
+      const massLag = state.aircraft === 'b787' ? 0.014 : 0.019;
+      state.speed += ((targetSpd / drag) - state.speed) * (fl.accel * massLag) * dt - Math.sin(state.pitch) * 16.5 * dt;
       state.speed = Math.max(32, Math.min(fl.maxSpeed, state.speed));
 
       const euler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
@@ -1833,12 +1911,14 @@ function handleCrash(reason) {
 // ============================================================================
 function updateCamera(dt) {
   if (state.phase === 'lobby') {
-    lobbyOrbit += dt * 0.14;
-    const focus = new THREE.Vector3(0, 6.5, -45);
+    // Cinematic Low-Angle Hero Showcase framing gleaming 3D aircraft, runway lights, ATC tower & sky!
+    lobbyOrbit += dt * 0.11;
+    const focus = new THREE.Vector3(0, 5.2, -52);
+    const sweep = Math.sin(lobbyOrbit) * 0.55; // Smooth sweeping hero arc around nose & wing!
     camera.position.set(
-      Math.sin(lobbyOrbit) * 44,
-      11.5 + Math.sin(lobbyOrbit * 0.6) * 2.5,
-      focus.z + Math.cos(lobbyOrbit) * 48
+      Math.sin(sweep + 0.52) * 34,
+      5.8 + Math.sin(lobbyOrbit * 0.7) * 1.4,
+      focus.z - Math.cos(sweep + 0.52) * 36
     );
     camera.lookAt(focus);
     return;
@@ -1847,7 +1927,7 @@ function updateCamera(dt) {
   const euler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
 
   if (state.camMode === 0) {
-    // Cinematic Follow Cam with 360° Left-Click Mouse Orbit & Scroll Zoom!
+    // 0: Cinematic Follow Cam with 360° Left-Click Mouse Orbit & Scroll Zoom!
     aircraftGroup.visible = true;
     const camYaw = state.yaw + state.camOrbitYaw;
     const camPitch = state.pitch * 0.25 + state.camOrbitPitch;
@@ -1863,19 +1943,36 @@ function updateCamera(dt) {
       : new THREE.Vector3(0, 3.2, -55).applyEuler(euler);
     camera.lookAt(state.pos.clone().add(lookOff));
   } else if (state.camMode === 1) {
-    // Cockpit View
+    // 1: Cockpit View
     aircraftGroup.visible = false;
     camera.position.copy(state.pos).add(new THREE.Vector3(0, 4.2, -14).applyEuler(euler));
     camera.quaternion.setFromEuler(euler);
   } else if (state.camMode === 2) {
-    // Dramatic Wing View
+    // 2: Passenger Wing Window View
     aircraftGroup.visible = true;
     camera.position.copy(state.pos).add(new THREE.Vector3(-22, 4.5, 6).applyEuler(euler));
     camera.lookAt(state.pos.clone().add(new THREE.Vector3(0, 1.5, -60).applyEuler(euler)));
-  } else {
-    // Control Tower Cam
+  } else if (state.camMode === 3) {
+    // 3: Airport Control Tower View
     aircraftGroup.visible = true;
-    camera.position.set(145, 65, -1060);
+    camera.position.set(145, 68, -1060);
+    camera.lookAt(state.pos);
+  } else if (state.camMode === 4) {
+    // 4: Auto Cinematic 360° Orbit Cam
+    aircraftGroup.visible = true;
+    const a = clock.elapsedTime * 0.35;
+    camera.position.set(state.pos.x + Math.sin(a) * 48, state.pos.y + 12, state.pos.z + Math.cos(a) * 48);
+    camera.lookAt(state.pos.clone().add(new THREE.Vector3(0, 2.5, 0)));
+  } else if (state.camMode === 5) {
+    // 5: Dramatic Flyby Cam (ahead & to the side looking back at the jet!)
+    aircraftGroup.visible = true;
+    const ahead = new THREE.Vector3(18, 5, -52).applyEuler(euler);
+    camera.position.lerp(state.pos.clone().add(ahead), Math.min(1, dt * 3.5));
+    camera.lookAt(state.pos);
+  } else {
+    // 6: Top-Down Satellite Overview Cam
+    aircraftGroup.visible = true;
+    camera.position.set(state.pos.x, state.pos.y + 135, state.pos.z + 18);
     camera.lookAt(state.pos);
   }
 }
@@ -1965,8 +2062,8 @@ function updateHud() {
   drawScrollingTape('altTapeCanvas', altFt, 100, 0.28, '#cbd5e1');
   drawCompassTape(hdg);
 
-  // Dual N1% SVG Engine Gauges
-  const n1 = Math.round(21 + state.throttle * 78);
+  // Dual N1% SVG Engine Gauges (Reads ACTUAL spooled engineN1 for realistic turbine spin-up!)
+  const n1 = Math.round(21 + state.engineN1 * 78);
   const dashOffset = 113 - (n1 / 100) * 113;
   ['1', '2'].forEach(i => {
     const arc = document.getElementById('n1Arc' + i);
@@ -1978,6 +2075,41 @@ function updateHud() {
     if (val) val.textContent = n1;
   });
   document.getElementById('hudThrText').textContent = `${dict.thrShort} ${Math.round(state.throttle * 100)}%`;
+
+  // Show/Update 1-Click Auto-Approach ("İNİŞE GEÇ") & Live Guidance Card
+  const btnAp = document.getElementById('btnAutoApproach');
+  const cardAp = document.getElementById('autoApproachCard');
+  if (btnAp && cardAp) {
+    if (!state.onGround && state.phase === 'flying') {
+      if (state.autoApproach) {
+        btnAp.classList.add('hidden');
+        cardAp.classList.remove('hidden');
+        const aimZ = state.pos.z > 200 ? -120 : -500;
+        const dx = 0 - state.pos.x, dz = aimZ - state.pos.z;
+        const desiredYaw = Math.atan2(-dx, -dz);
+        let yawErr = desiredYaw - state.yaw;
+        while (yawErr > Math.PI) yawErr -= Math.PI * 2;
+        while (yawErr < -Math.PI) yawErr += Math.PI * 2;
+        const degErr = THREE.MathUtils.radToDeg(yawErr);
+        const arrowEl = document.getElementById('apDirArrow');
+        const txtEl = document.getElementById('apDirText');
+        const metaEl = document.getElementById('apMetaText');
+        const thrBadge = document.getElementById('apAutoThrBadge');
+        if (arrowEl) arrowEl.style.transform = `rotate(${Math.max(-90, Math.min(90, -degErr * 2))}deg)`;
+        if (txtEl) txtEl.textContent = degErr < -6 ? dict.apTurnRight : (degErr > 6 ? dict.apTurnLeft : dict.apAligned);
+        if (thrBadge) thrBadge.textContent = dict.apAutoThr;
+        const remKm = (Math.hypot(dx, dz) / 1000).toFixed(1);
+        if (metaEl) metaEl.textContent = `${remKm} km • ${knots} kt`;
+      } else {
+        cardAp.classList.add('hidden');
+        btnAp.classList.remove('hidden');
+        btnAp.textContent = dict.autoApproachBtn;
+      }
+    } else {
+      btnAp.classList.add('hidden');
+      cardAp.classList.add('hidden');
+    }
+  }
 
   // Live Step-by-Step Flight Instructor
   updateInteractiveTutorial();
@@ -2167,13 +2299,13 @@ function silenceEngineAudio() {
 function updateAudioEngine() {
   if (!audioCtx || !audioNodes) return;
   const now = audioCtx.currentTime;
-  if (state.muted || (state.phase !== 'flying' && state.phase !== 'rollout')) {
+  if (state.muted || state.paused || (state.phase !== 'flying' && state.phase !== 'rollout')) {
     audioNodes.masterGain.gain.setTargetAtTime(0, now, 0.05);
     return;
   }
 
   audioNodes.masterGain.gain.setTargetAtTime(0.62, now, 0.15);
-  const thr = state.throttle;
+  const thr = state.engineN1; // Driven by actual spooling turbine N1!
   const knots = state.speed * 1.94384;
 
   // 1. Jet Exhaust Roar swells dramatically above 70% N1
@@ -2379,13 +2511,24 @@ function setupInputs() {
     if (state.phase === 'lobby' && e.code === 'Enter' && document.activeElement?.tagName !== 'INPUT') {
       launchFlight();
     } else if (state.phase === 'flying') {
+      if (state.paused) {
+        if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); resumeFlight(); }
+        return;
+      }
       if (e.code === 'KeyG') toggleGear();
       if (e.code === 'KeyB' || e.code === 'KeyF') toggleFlaps();
       if (e.code === 'KeyC') cycleCamera();
+      if (e.code === 'KeyO') toggleAutoApproach();
       if (e.code === 'Escape') returnToLobby();
       if (e.code === 'Space') { e.preventDefault(); retryApproach(); }
+      // Alt+1..7 instant camera presets
+      if (e.altKey && e.code.startsWith('Digit')) {
+        const idx = parseInt(e.code.replace('Digit', ''), 10);
+        const camMap = { 1: 1, 2: 0, 3: 2, 4: 4, 5: 5, 6: 3, 7: 6 };
+        if (camMap[idx] !== undefined) { e.preventDefault(); setCameraMode(camMap[idx]); return; }
+      }
       // Instant 0-9 throttle presets (No Shift spamming -> No Windows Sticky Keys!)
-      if (e.code.startsWith('Digit') && document.activeElement?.tagName !== 'INPUT') {
+      if (!e.altKey && e.code.startsWith('Digit') && document.activeElement?.tagName !== 'INPUT') {
         const d = parseInt(e.code.replace('Digit', ''), 10);
         if (!isNaN(d)) {
           state.throttle = d === 0 ? 0 : (d === 9 ? 1.0 : d / 9);
@@ -2398,6 +2541,14 @@ function setupInputs() {
     }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  // Auto-Pause when switching browser tab or window (so plane never crashes while away!)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.phase === 'flying' && !state.paused) pauseFlight();
+  });
+  window.addEventListener('blur', () => {
+    if (state.phase === 'flying' && !state.paused) pauseFlight();
+  });
 
   // Left-Click Mouse Drag 360° Free Orbit Camera + Wheel Zoom + Double-Click Snap Back
   const canvasWrap = document.getElementById('gameCanvasWrap');
@@ -2544,15 +2695,48 @@ function updateSystemsUI() {
   const inv = document.getElementById('pillInvert');
   if (inv) inv.textContent = state.invertPitch ? d.pitchArcade : d.pitchSim;
   const camEl = document.getElementById('txtCamName');
-  if (camEl) camEl.textContent = d.cams[state.camMode];
+  if (camEl) camEl.textContent = d.cams[state.camMode] || 'FOLLOW';
+  // Sync 7-icon desktop camera bar (expand active pill with localized name!)
+  document.querySelectorAll('#camBar .cam-btn').forEach(btn => {
+    const cm = Number(btn.getAttribute('data-cam'));
+    const isAct = cm === state.camMode;
+    const lbl = btn.querySelector('.cam-lbl');
+    btn.className = isAct
+      ? 'cam-btn active px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 transition flex items-center gap-1.5'
+      : 'cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5';
+    if (lbl) {
+      lbl.textContent = d.cams[cm] || '';
+      lbl.classList.toggle('hidden', !isAct);
+    }
+  });
   const b = document.getElementById('btnAssistToggle');
   if (b) b.textContent = state.assist ? d.assistBtnOn : d.assistBtnOff;
   const h = document.getElementById('hudAssistLabel');
   if (h) h.textContent = state.assist ? d.assisted : d.manual;
 }
-function cycleCamera() {
-  state.camMode = (state.camMode + 1) % 4;
+function setCameraMode(m) {
+  state.camMode = m;
   updateSystemsUI();
+}
+function cycleCamera() {
+  state.camMode = (state.camMode + 1) % 7;
+  updateSystemsUI();
+}
+function toggleAutoApproach() {
+  state.autoApproach = !state.autoApproach;
+  if (state.autoApproach) playHydraulicServo();
+}
+function pauseFlight() {
+  state.paused = true;
+  Object.keys(keys).forEach(k => { keys[k] = false; });
+  silenceEngineAudio();
+  document.getElementById('pauseModal')?.classList.remove('hidden');
+}
+function resumeFlight() {
+  state.paused = false;
+  clock.getDelta(); // Flush elapsed time so dt doesn't jump
+  document.getElementById('pauseModal')?.classList.add('hidden');
+  updateAudioEngine();
 }
 function toggleAssist() {
   state.assist = !state.assist;
@@ -2583,7 +2767,8 @@ function exposeGlobals() {
   Object.assign(window, {
     selectMap, selectAircraft, selectWeather, selectStartMode,
     launchFlight, retryApproach, returnToLobby, startDailyChallenge,
-    toggleGear, toggleFlaps, toggleInvertPitch, cycleCamera, toggleAssist,
+    toggleGear, toggleFlaps, toggleInvertPitch, cycleCamera, setCameraMode,
+    toggleAutoApproach, pauseFlight, resumeFlight, toggleAssist,
     toggleMute, toggleLanguage, downloadScorecardPNG, shareScoreText,
     openLeaderboardModal, closeLeaderboardModal, skipTutorial
   });
@@ -2595,6 +2780,7 @@ function exposeGlobals() {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (state.paused) return;
   const t = clock.elapsedTime;
 
   if (cloudDome) cloudDome.material.uniforms.uTime.value = t;
