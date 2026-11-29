@@ -548,14 +548,27 @@
       </div>
     </div>
 
-    <!-- BOTTOM CENTER: COMPACT INTERACTIVE FLIGHT TIP (Dismissible) -->
-    <div id="hudTutorialBar" class="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 hud-glass rounded-2xl px-4 py-2 items-center gap-3 pointer-events-auto max-w-md">
-      <span class="px-2 py-1 rounded-lg bg-orange-500/20 border border-orange-400/40 font-mono-hud text-xs font-black text-orange-300" id="tutKey">S / ↓</span>
-      <div class="text-xs">
-        <div class="font-bold text-white leading-tight" id="tutTitle">Flare gently before touchdown</div>
-        <div class="text-[10px] text-slate-400" id="tutSub">Keep 2 White + 2 Red PAPI lights • Aim for under -60 FPM!</div>
+    <!-- BOTTOM CENTER: LIVE STEP-BY-STEP INTERACTIVE FLIGHT INSTRUCTOR -->
+    <div id="hudTutorialBar" class="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 hud-glass rounded-2xl px-4 py-2.5 flex-col gap-1.5 pointer-events-auto w-[360px] max-w-[92vw] shadow-2xl border-orange-400/30">
+      <div class="flex items-center justify-between text-[10px] font-mono-hud">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-orange-400 uppercase" id="tutBadge">EĞİTİM • ADIM 1/4</span>
+          <div class="flex items-center gap-1" id="tutDots">
+            <span class="w-4 h-1 rounded-full bg-orange-400"></span>
+            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
+            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
+            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
+          </div>
+        </div>
+        <button onclick="skipTutorial()" class="text-slate-400 hover:text-white font-semibold transition" id="tutSkipBtn">Skip</button>
       </div>
-      <button onclick="document.getElementById('hudTutorialBar').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs ml-1"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400/50 font-mono-hud text-xs font-black text-orange-300 shrink-0" id="tutKey">A / D</span>
+        <div class="text-xs min-w-0">
+          <div class="font-bold text-white leading-tight" id="tutTitle">Align with Runway Centerline</div>
+          <div class="text-[10px] text-slate-300 leading-snug mt-0.5" id="tutSub">Use A/D to stay centered against the crosswind.</div>
+        </div>
+      </div>
     </div>
 
     <!-- MOBILE TOUCH CONTROLS (Zero Overflow, Portrait & Landscape Ready) -->
@@ -592,15 +605,15 @@
 
       <div class="w-full grid grid-cols-3 gap-2 mb-4 font-mono-hud">
         <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase">TOUCHDOWN</div>
+          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblTouchdown">TOUCHDOWN</div>
           <div class="text-base sm:text-lg font-black text-amber-400" id="resFpm">-38 fpm</div>
         </div>
         <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase">G-FORCE</div>
+          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblGForce">G-FORCE</div>
           <div class="text-base sm:text-lg font-black text-cyan-300" id="resGForce">1.08 G</div>
         </div>
         <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase">SCORE</div>
+          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblScore">SCORE</div>
           <div class="text-base sm:text-lg font-black text-emerald-400" id="resTotalScore">98 / 100</div>
         </div>
       </div>
@@ -611,7 +624,7 @@
       </div>
 
       <div id="resLeaderboardStatus" class="w-full text-[11px] font-semibold text-emerald-400 mb-4 hidden">
-        <i class="fa-solid fa-check-circle mr-1"></i> Score saved to Global Leaderboard!
+        <i class="fa-solid fa-check-circle mr-1"></i> <span data-i18n="lbSaved">Score saved to Global Leaderboard!</span>
       </div>
 
       <div class="w-full grid grid-cols-2 gap-2 mb-2.5">

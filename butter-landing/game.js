@@ -46,6 +46,46 @@ const I18N = {
     btnMenu: 'Main Menu',
     lbTitle: 'Global Butter Leaderboard',
     lbSub: 'Softest touchdowns worldwide (live)',
+    lblTouchdown: 'TOUCHDOWN',
+    lblGForce: 'G-FORCE',
+    lblScore: 'SCORE',
+    lbSaved: 'Score saved to Global Leaderboard!',
+    centerline: 'Centerline',
+    windShort: 'WIND',
+    assisted: 'ASSISTED',
+    manual: 'MANUAL',
+    assistBtnOn: 'ASSIST: ON',
+    assistBtnOff: 'MANUAL',
+    gearDown: 'GEAR ▼',
+    gearUp: 'GEAR ▲',
+    flapFull: 'FLAP FULL',
+    flapUp: 'FLAP UP',
+    pitchSim: 'PITCH: SIM',
+    pitchArcade: 'PITCH: ARCADE',
+    thrShort: 'THR',
+    cams: ['FOLLOW', 'COCKPIT', 'WING', 'TOWER'],
+    callsignPlaceholder: 'PILOT CALLSIGN',
+    stallWarn: '⚠️ STALL — ADD THROTTLE',
+    crashReasons: {
+      offRunway: 'Off-Runway / Water Impact',
+      gearUp: 'Gear Up Belly Landing',
+      wingStrike: 'Wing Strike',
+      hardImpact: 'Extreme Impact'
+    },
+    tutHeader: 'TRAINING • STEP',
+    tutSkip: 'Skip',
+    tutApproach: [
+      { key: 'A / D', title: 'Align with Runway Centerline', sub: 'Counter the crosswind and line up with the white runway lights.' },
+      { key: 'Shift/Ctrl', title: 'Control Speed & Glideslope', sub: 'Keep 2 White + 2 Red PAPI lights at 135–145 KT.' },
+      { key: 'S / ↓', title: 'Gentle Flare before Touchdown!', sub: 'Below 50 ft, ease throttle down & pull nose up slightly for <60 FPM!' },
+      { key: '✓', title: 'Touchdown & Braking!', sub: 'Hold centerline while the autobrakes bring you to a stop.' }
+    ],
+    tutTakeoff: [
+      { key: 'SHIFT', title: 'Advance Throttle to Takeoff Power', sub: 'Hold Shift (or X) until engine N1 reaches 90%+.' },
+      { key: 'S / ↓', title: 'Rotate & Lift Off at 130 KT', sub: 'Gently pull back on S or ↓ to climb smoothly into the sky.' },
+      { key: 'G', title: 'Retract Landing Gear', sub: 'You are airborne! Press G to retract the wheels.' },
+      { key: 'A / D', title: 'Climb & Explore!', sub: 'Fly over the real satellite city or turn around to land!' }
+    ],
     ranks: {
       butter: { tag: 'S+ RANK • TOP 1%', title: 'PURE BUTTER! 🧈', sub: "Passengers didn't even feel the wheels touch down!" },
       smooth: { tag: 'A RANK • CAPTAIN', title: 'SMOOTH LANDING ✨', sub: 'Textbook flare and gentle touchdown. Well flown!' },
@@ -80,6 +120,46 @@ const I18N = {
     btnMenu: 'Ana Menü',
     lbTitle: 'Global Butter Skor Tablosu',
     lbSub: 'Dünyanın en yumuşak inişleri (canlı)',
+    lblTouchdown: 'TEMAS HIZI',
+    lblGForce: 'G-KUVVETİ',
+    lblScore: 'PUAN',
+    lbSaved: 'Skorun Global Liderlik Tablosuna kaydedildi!',
+    centerline: 'Pist Sapması',
+    windShort: 'RÜZGÂR',
+    assisted: 'DESTEKLİ UÇUŞ',
+    manual: 'MANUEL',
+    assistBtnOn: 'DESTEK: AÇIK',
+    assistBtnOff: 'MANUEL',
+    gearDown: 'TEKER ▼',
+    gearUp: 'TEKER ▲',
+    flapFull: 'FLAP TAM',
+    flapUp: 'FLAP KAPALI',
+    pitchSim: 'BURUN: SİM',
+    pitchArcade: 'BURUN: KOLAY',
+    thrShort: 'GAZ',
+    cams: ['TAKİP', 'KOKPİT', 'KANAT', 'KULE'],
+    callsignPlaceholder: 'PİLOT ADIN (ÖR: KARTAL)',
+    stallWarn: '⚠️ STALL — GAZ VER!',
+    crashReasons: {
+      offRunway: 'Pist Dışı / Suya Çarpma',
+      gearUp: 'İniş Takımı Kapalı İniş',
+      wingStrike: 'Kanat Sürtmesi',
+      hardImpact: 'Çok Sert Çarpma'
+    },
+    tutHeader: 'EĞİTİM • ADIM',
+    tutSkip: 'Eğitimi Geç',
+    tutApproach: [
+      { key: 'A / D', title: 'Pist Ortasına Hizalan', sub: 'Yan rüzgâra karşı A ve D tuşlarıyla uçağı pistin tam ortasına getir.' },
+      { key: 'Shift/Ctrl', title: 'Hızı ve Süzülüşü Dengele', sub: 'PAPI ışıklarını 2 Beyaz + 2 Kırmızı tut, hızı 135–145 KT ayarla.' },
+      { key: 'S / ↓', title: 'Palye Yap! Burnu Hafif Kaldır', sub: '50 ft altına inince gazı kıs, S veya ↓ ile burnu hafif kaldır (-60 FPM altı = Butter!).' },
+      { key: '✓', title: 'Teker Koyuldu & Frenleme!', sub: 'Otomatik frenler uçağı durdururken pist ortasında kal.' }
+    ],
+    tutTakeoff: [
+      { key: 'SHIFT', title: 'Kalkış İçin Gazı Aç', sub: 'Motor gücü %90 üzerine çıkana kadar Shift (veya X) tuşuna basılı tut.' },
+      { key: 'S / ↓', title: '130 KT Hızda Burnu Kaldır', sub: 'S veya ↓ tuşuna hafifçe basarak yumuşakça havalan.' },
+      { key: 'G', title: 'İniş Takımını Topla', sub: 'Havalandın! Tekerlekleri kapatmak için G tuşuna bas.' },
+      { key: 'A / D', title: 'Tırmanış Başarılı!', sub: 'Gerçek uydu şehrinin üzerinde uçabilir veya piste dönüp inebilirsin!' }
+    ],
     ranks: {
       butter: { tag: 'S+ RÜTBE • İLK %1', title: 'TEREYAĞI GİBİ! 🧈', sub: 'Yolcular tekerlerin piste değdiğini bile hissetmedi!' },
       smooth: { tag: 'A RÜTBE • KAPTAN', title: 'YUMUŞAK İNİŞ ✨', sub: 'Kitap gibi palye ve kusursuz temas. Tebrikler!' },
@@ -1109,43 +1189,87 @@ function launchFlight() {
   document.getElementById('hudPlaneTag').textContent = fl.shortName;
   document.getElementById('hudAirportName').textContent = ap.name;
 
-  // Update Tutorial Prompt based on mode
-  const tutTitle = document.getElementById('tutTitle');
-  const tutSub = document.getElementById('tutSub');
-  const tutKey = document.getElementById('tutKey');
-  if (state.startMode === 'runway') {
-    tutKey.textContent = 'SHIFT';
-    tutTitle.textContent = state.lang === 'tr' ? 'Gazı aç ve 135 kt hızda burnu kaldır' : 'Advance throttle & rotate at 135 kt';
-    tutSub.textContent = state.lang === 'tr' ? 'Shift ile gaz ver, S veya ↓ ile kalkış yap!' : 'Hold Shift for takeoff power, pull S / ↓ to lift off!';
-  } else {
-    tutKey.textContent = 'S / ↓';
-    tutTitle.textContent = state.lang === 'tr' ? 'Teker koymadan önce yumuşak palye (Flare) yap' : 'Flare gently before touchdown';
-    tutSub.textContent = state.lang === 'tr' ? '2 Beyaz + 2 Kırmızı PAPI ışığını koru • Hedef -60 FPM altı!' : 'Keep 2 White + 2 Red PAPI lights • Aim under -60 FPM!';
-  }
-  if (window.innerWidth >= 640) {
+  // Start interactive 4-step Flight Instructor
+  state.tutStep = 0;
+  state.tutSkipped = false;
+  updateInteractiveTutorial();
+  if (window.innerWidth >= 640 && state.startMode !== 'free') {
     document.getElementById('hudTutorialBar')?.classList.remove('hidden');
   } else {
     document.getElementById('hudTutorialBar')?.classList.add('hidden');
   }
 
+  applyLanguage();
   if (engineGain && !state.muted) engineGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.25);
+}
+
+function skipTutorial() {
+  state.tutSkipped = true;
+  document.getElementById('hudTutorialBar')?.classList.add('hidden');
+}
+
+function updateInteractiveTutorial() {
+  if (state.tutSkipped || state.startMode === 'free' || window.innerWidth < 640) return;
+  const dict = I18N[state.lang];
+  const steps = state.startMode === 'runway' ? dict.tutTakeoff : dict.tutApproach;
+  if (!steps) return;
+
+  const knots = Math.round(state.speed * 1.94384);
+  const altFt = Math.max(0, Math.round((state.pos.y - 0.5) * 3.28084));
+
+  // Auto-advance step based on live flight telemetry
+  if (state.startMode === 'runway') {
+    if (state.tutStep === 0 && state.throttle >= 0.85) state.tutStep = 1;
+    if (state.tutStep === 1 && !state.onGround && altFt > 35) state.tutStep = 2;
+    if (state.tutStep === 2 && !state.gearDown) state.tutStep = 3;
+  } else {
+    if (state.tutStep === 0 && (state.pos.z < 1100 || Math.abs(state.pos.x) < 12)) state.tutStep = 1;
+    if (state.tutStep === 1 && (state.pos.z < 420 || altFt < 75)) state.tutStep = 2;
+    if (state.phase === 'rollout') state.tutStep = 3;
+  }
+
+  const cur = steps[Math.min(state.tutStep, steps.length - 1)];
+  const badge = document.getElementById('tutBadge');
+  const keyEl = document.getElementById('tutKey');
+  const titleEl = document.getElementById('tutTitle');
+  const subEl = document.getElementById('tutSub');
+  const skipEl = document.getElementById('tutSkipBtn');
+  const dotsEl = document.getElementById('tutDots');
+
+  if (badge) badge.textContent = `${dict.tutHeader} ${state.tutStep + 1}/${steps.length}`;
+  if (keyEl) keyEl.textContent = cur.key;
+  if (titleEl) titleEl.textContent = cur.title;
+  if (subEl) subEl.textContent = cur.sub;
+  if (skipEl) skipEl.textContent = dict.tutSkip;
+  if (dotsEl) {
+    for (let i = 0; i < dotsEl.children.length; i++) {
+      dotsEl.children[i].className = i <= state.tutStep
+        ? 'w-4 h-1 rounded-full bg-orange-400 transition-all'
+        : 'w-4 h-1 rounded-full bg-slate-700 transition-all';
+    }
+  }
 }
 
 function retryApproach() {
   state.phase = 'flying';
+  state.tutStep = 0;
   resetAircraftTransform();
   document.getElementById('scoreModal').classList.add('hidden');
   document.getElementById('flightHud').classList.remove('hidden');
+  if (window.innerWidth >= 640 && !state.tutSkipped && state.startMode !== 'free') {
+    document.getElementById('hudTutorialBar')?.classList.remove('hidden');
+    updateInteractiveTutorial();
+  }
   if (engineGain && !state.muted) engineGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.15);
 }
 
 function returnToLobby() {
   state.phase = 'lobby';
   state.isDaily = false;
+  silenceEngineAudio();
   document.getElementById('flightHud').classList.add('hidden');
   document.getElementById('scoreModal').classList.add('hidden');
   document.getElementById('lobbyOverlay').classList.remove('hidden');
-  if (engineGain) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
   resetAircraftTransform();
 }
 
@@ -1244,11 +1368,11 @@ function updateFlightPhysics(dt) {
         if (overRwyX && overRwyZ) {
           handleRunwayTouchdown(ap);
         } else {
-          handleCrash('Off-Runway / Water Impact');
+          handleCrash(I18N[state.lang].crashReasons.offRunway);
         }
       }
     }
-    updateAudioEngine();
+    if (state.phase === 'flying') updateAudioEngine();
   } else if (state.phase === 'rollout') {
     state.rolloutTimer += dt;
     state.pitch = THREE.MathUtils.lerp(state.pitch, 0, 4.5 * dt);
@@ -1297,7 +1421,8 @@ function handleRunwayTouchdown(ap) {
   }
 
   if (!state.gearDown || bankDeg > 22 || fpm > 650) {
-    handleCrash(!state.gearDown ? 'Gear Up Belly Landing' : (fpm > 650 ? `${fpm} FPM Impact` : 'Wing Strike'));
+    const cr = I18N[state.lang].crashReasons;
+    handleCrash(!state.gearDown ? cr.gearUp : (fpm > 650 ? `${fpm} FPM (${cr.hardImpact})` : cr.wingStrike));
     return;
   }
 
@@ -1359,7 +1484,7 @@ function handleCrash(reason) {
     spawnSmokePuff(state.pos.x + (Math.random() - 0.5) * 7, Math.max(1, state.pos.y), state.pos.z + (Math.random() - 0.5) * 7, 0xf97316);
   }
   playCrashSound();
-  if (engineGain) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+  silenceEngineAudio();
   showScorecardModal(reason);
 }
 
@@ -1483,7 +1608,8 @@ function updateHud() {
   document.getElementById('hudVsiBox').textContent = `${fpm > 0 ? '+' : ''}${fpm} fpm`;
   document.getElementById('hudRaBox').textContent = `RA ${altFt}`;
   document.getElementById('hudHeadingBox').textContent = `${String(hdg).padStart(3, '0')}°`;
-  document.getElementById('hudRwyMeta').textContent = `${ap.code} ${ap.rwyName} • ${distM >= 1000 ? (distM / 1000).toFixed(1) + ' km' : Math.round(distM) + ' m'} • WIND ${Math.abs(state.crosswind)}kt`;
+  const dict = I18N[state.lang];
+  document.getElementById('hudRwyMeta').textContent = `${ap.code} ${ap.rwyName} • ${distM >= 1000 ? (distM / 1000).toFixed(1) + ' km' : Math.round(distM) + ' m'} • ${dict.windShort} ${Math.abs(state.crosswind)}kt`;
 
   // Scrolling Speed, Altitude & Compass Canvas Tapes
   drawScrollingTape('speedTapeCanvas', knots, 20, 1.4, '#cbd5e1');
@@ -1502,7 +1628,10 @@ function updateHud() {
     }
     if (val) val.textContent = n1;
   });
-  document.getElementById('hudThrText').textContent = `THR ${Math.round(state.throttle * 100)}%`;
+  document.getElementById('hudThrText').textContent = `${dict.thrShort} ${Math.round(state.throttle * 100)}%`;
+
+  // Live Step-by-Step Flight Instructor
+  updateInteractiveTutorial();
 
   // Update Minimap Dot
   const dot = document.getElementById('minimapPlaneDot');
@@ -1594,9 +1723,24 @@ function initAudio() {
   } catch (e) {}
 }
 
+function silenceEngineAudio() {
+  if (audioCtx && engineGain) {
+    try {
+      engineGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+    } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
 function updateAudioEngine() {
   if (!audioCtx || !engineOsc || !engineGain) return;
-  if (state.muted) { engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1); return; }
+  if (state.muted || (state.phase !== 'flying' && state.phase !== 'rollout')) {
+    engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    return;
+  }
   engineOsc.frequency.setTargetAtTime(68 + state.throttle * 125, audioCtx.currentTime, 0.1);
   engineGain.gain.setTargetAtTime(0.05 + state.throttle * 0.10, audioCtx.currentTime, 0.1);
 }
@@ -1656,7 +1800,9 @@ function speakCallout(text) {
 // 12. SCORECARD MODAL, PNG EXPORT & FIREBASE GLOBAL LEADERBOARD
 // ============================================================================
 function showScorecardModal(reason) {
-  const dict = I18N[state.lang].ranks[state.touchdownRankKey];
+  silenceEngineAudio();
+  const fullDict = I18N[state.lang];
+  const dict = fullDict.ranks[state.touchdownRankKey];
   const emojis = { butter: '🧈', smooth: '✨', firm: '👍', hard: '😬', ryanair: '💀', crash: '💥' };
   document.getElementById('resEmoji').textContent = emojis[state.touchdownRankKey] || '✈️';
   document.getElementById('resRankTag').textContent = dict.tag;
@@ -1669,7 +1815,7 @@ function showScorecardModal(reason) {
   const ap = AIRPORTS[state.map];
   const fl = FLEET[state.aircraft];
   document.getElementById('resMetaMap').textContent = `${ap.emoji} ${ap.code} ${ap.rwyName} • ${fl.shortName}`;
-  document.getElementById('resMetaCenter').textContent = `Centerline: ${state.touchdownCenterErr}m`;
+  document.getElementById('resMetaCenter').textContent = `${fullDict.centerline}: ${state.touchdownCenterErr}m`;
   document.getElementById('resLeaderboardStatus').classList.toggle('hidden', state.touchdownScore < 50);
 
   document.getElementById('flightHud').classList.add('hidden');
@@ -1893,27 +2039,33 @@ function toggleGear() { state.gearDown = !state.gearDown; updateSystemsUI(); }
 function toggleFlaps() { state.flapsFull = !state.flapsFull; updateSystemsUI(); }
 function toggleInvertPitch() {
   state.invertPitch = !state.invertPitch;
-  document.getElementById('pillInvert').textContent = state.invertPitch ? 'PITCH: ARCADE' : 'PITCH: SIM';
+  updateSystemsUI();
 }
 function updateSystemsUI() {
+  const d = I18N[state.lang];
   const g = document.getElementById('pillGear');
   if (g) {
-    g.textContent = state.gearDown ? 'GEAR ▼' : 'GEAR ▲';
+    g.textContent = state.gearDown ? d.gearDown : d.gearUp;
     g.className = state.gearDown ? 'px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold' : 'px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold';
   }
   const f = document.getElementById('pillFlaps');
-  if (f) f.textContent = state.flapsFull ? 'FLAP FULL' : 'FLAP UP';
+  if (f) f.textContent = state.flapsFull ? d.flapFull : d.flapUp;
+  const inv = document.getElementById('pillInvert');
+  if (inv) inv.textContent = state.invertPitch ? d.pitchArcade : d.pitchSim;
+  const camEl = document.getElementById('txtCamName');
+  if (camEl) camEl.textContent = d.cams[state.camMode];
+  const b = document.getElementById('btnAssistToggle');
+  if (b) b.textContent = state.assist ? d.assistBtnOn : d.assistBtnOff;
+  const h = document.getElementById('hudAssistLabel');
+  if (h) h.textContent = state.assist ? d.assisted : d.manual;
 }
 function cycleCamera() {
   state.camMode = (state.camMode + 1) % 4;
-  document.getElementById('txtCamName').textContent = state.camNames[state.camMode];
+  updateSystemsUI();
 }
 function toggleAssist() {
   state.assist = !state.assist;
-  const b = document.getElementById('btnAssistToggle');
-  if (b) b.textContent = state.assist ? 'ASSIST: ON' : 'MANUAL';
-  const h = document.getElementById('hudAssistLabel');
-  if (h) h.textContent = state.assist ? 'ASSISTED' : 'MANUAL';
+  updateSystemsUI();
 }
 function toggleMute() {
   state.muted = !state.muted;
@@ -1926,6 +2078,10 @@ function applyLanguage() {
   const dict = I18N[state.lang];
   document.getElementById('txtLangCode').textContent = state.lang.toUpperCase();
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
+  const cIn = document.getElementById('inputCallsign');
+  if (cIn) cIn.placeholder = dict.callsignPlaceholder;
+  updateSystemsUI();
+  updateInteractiveTutorial();
 }
 function saveCallsign() { const v = (document.getElementById('inputCallsign')?.value || '').trim().toUpperCase().slice(0, 14); if (v) localStorage.setItem('butter_callsign', v); }
 function getCallsign() { return (document.getElementById('inputCallsign')?.value || localStorage.getItem('butter_callsign') || '').trim().toUpperCase() || ('PILOT-' + Math.floor(100 + Math.random() * 900)); }
@@ -1938,7 +2094,7 @@ function exposeGlobals() {
     launchFlight, retryApproach, returnToLobby, startDailyChallenge,
     toggleGear, toggleFlaps, toggleInvertPitch, cycleCamera, toggleAssist,
     toggleMute, toggleLanguage, downloadScorecardPNG, shareScoreText,
-    openLeaderboardModal, closeLeaderboardModal
+    openLeaderboardModal, closeLeaderboardModal, skipTutorial
   });
 }
 
