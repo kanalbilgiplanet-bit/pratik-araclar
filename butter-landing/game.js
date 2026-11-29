@@ -997,6 +997,9 @@ async function buildSingleSatelliteDemTile(tx, ty, z, cx, cz, sizeM, headingDeg,
     }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
+
+    // Populate real terrain-grounded 4-style 3D city neighborhoods & hillside trees across THIS tile's dry land!
+    populateTileUrbanFabric(parentGroup, cx, cz, sizeM, dim, smoothH, isWater, headingDeg, tx, ty, state.map === 'istanbul');
   } catch (e) {}
 }
 
@@ -1136,41 +1139,157 @@ function buildPhotorealisticRunway(ap) {
   }
 }
 
-function createBuildingFacadeTexture(isIstanbul = false) {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 512;
-  const ctx = c.getContext('2d');
-  if (isIstanbul) {
-    // Authentic Istanbul warm cream/beige stucco apartments with terracotta roof band at top!
-    ctx.fillStyle = '#e7dfd1';
-    ctx.fillRect(0, 0, 256, 512);
-    ctx.fillStyle = '#a8422b'; // Terracotta roof strip
-    ctx.fillRect(0, 0, 256, 36);
-    for (let y = 48; y < 500; y += 26) {
-      for (let x = 10; x < 246; x += 26) {
-        const lit = Math.random() < 0.25;
-        ctx.fillStyle = lit ? '#fef08a' : '#475569';
-        ctx.fillRect(x, y, 16, 14);
+// Shared 4-style Urban Facade Textures & Geometries (Cached once for 60 FPS!)
+let urbanAssets = null;
+
+function getUrbanAssets(isIst) {
+  if (urbanAssets && urbanAssets.isIst === isIst) return urbanAssets;
+
+  const makeFacade = (baseHex, winHex, litHex, rows, cols) => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    const rw = 256 / cols, rh = 256 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        ctx.fillStyle = Math.random() < 0.22 ? litHex : winHex;
+        ctx.fillRect(col * rw + 4, r * rh + 4, rw - 8, rh - 9);
       }
     }
-  } else {
-    ctx.fillStyle = '#5c6b7f';
-    ctx.fillRect(0, 0, 256, 512);
-    for (let y = 8; y < 504; y += 18) {
-      ctx.fillStyle = '#3c495c';
-      ctx.fillRect(0, y, 256, 11);
-      for (let x = 6; x < 248; x += 20) {
-        const lit = Math.random() < 0.36;
-        ctx.fillStyle = lit ? (Math.random() < 0.65 ? '#fde68a' : '#e0f2fe') : '#64748b';
-        ctx.fillRect(x, y + 1, 13, 9);
-      }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    return t;
+  };
+
+  // Style 1: Modern Glass Skyscraper (Maslak/Levent & SF Downtown)
+  const glassTex = makeFacade('#334155', '#1e293b', '#fde68a', 12, 8);
+  const glassMat = new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.22, metalness: 0.72 });
+  const darkRoof = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+
+  // Style 2: Warm Plaster/Stone Mid-Rise Apartments (Muted realistic colors — NOT blinding white!)
+  const aptTex = makeFacade(isIst ? '#b8aa96' : '#8f9aa8', '#334155', '#fef08a', 8, 6);
+  const aptWall = new THREE.MeshStandardMaterial({ map: aptTex, roughness: 0.82, metalness: 0.05 });
+  const clayRoof = new THREE.MeshStandardMaterial({ color: isIst ? 0x8f4331 : 0x525b66, roughness: 0.88 });
+
+  // Style 3: Compact Coastal / Concrete Low-Rise Homes
+  const lowTex = makeFacade(isIst ? '#a69888' : '#9ca3af', '#3f4b5b', '#fde68a', 5, 5);
+  const lowWall = new THREE.MeshStandardMaterial({ map: lowTex, roughness: 0.86, metalness: 0.04 });
+  const slateRoof = new THREE.MeshStandardMaterial({ color: isIst ? 0x6b4f45 : 0x475569, roughness: 0.9 });
+
+  // Style 4: Hillside Trees / Parks
+  const treeMat = new THREE.MeshStandardMaterial({ color: isIst ? 0x36532a : 0x2f4f2f, roughness: 0.92 });
+
+  urbanAssets = {
+    isIst,
+    boxGeo: new THREE.BoxGeometry(1, 1, 1),
+    treeGeo: new THREE.ConeGeometry(1, 2.2, 6),
+    glassMats: [glassMat, glassMat, darkRoof, darkRoof, glassMat, glassMat],
+    aptMats: [aptWall, aptWall, clayRoof, darkRoof, aptWall, aptWall],
+    lowMats: [lowWall, lowWall, slateRoof, darkRoof, lowWall, lowWall],
+    treeMat
+  };
+  return urbanAssets;
+}
+
+function populateTileUrbanFabric(parentGroup, cx, cz, sizeM, dim, smoothH, isWater, headingDeg, tx, ty, isIst) {
+  const assets = getUrbanAssets(isIst);
+  const cosH = Math.cos(THREE.MathUtils.degToRad(headingDeg));
+  const sinH = Math.sin(THREE.MathUtils.degToRad(headingDeg));
+
+  // Deterministic per-tile RNG
+  let seed = Math.abs((tx * 73856093) ^ (ty * 19349663)) % 2147483647 || 12345;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  const glassList = [], aptList = [], lowList = [], treeList = [];
+  const half = sizeM / 2;
+
+  // Sample 260 candidate urban spots across EVERY tile's real dry land!
+  for (let s = 0; s < 260; s++) {
+    const ux = rand(), uz = rand();
+    const gx = Math.min(dim - 1, Math.floor(ux * dim));
+    const gz = Math.min(dim - 1, Math.floor(uz * dim));
+    const idx = gz * dim + gx;
+
+    // Strict check: ONLY place on real dry land (never in the sea!)
+    if (isWater[idx]) continue;
+    const elev = smoothH[idx];
+    if (elev < 1.5) continue;
+
+    const wx = cx + (ux - 0.5) * sizeM;
+    const wz = cz + (uz - 0.5) * sizeM;
+
+    // Convert to runway-aligned frame to keep airport runway & apron 100% clear!
+    const localX = wx * cosH + wz * sinH;
+    const localZ = -wx * sinH + wz * cosH;
+    if (Math.abs(localX) < 520 && localZ > -3050 && localZ < 550) continue;
+
+    // Higher hills (> 115m) get more trees & villas; urban coast & ridges get dense mixed buildings
+    const distFromCenter = Math.hypot(localX, localZ + 1200);
+    if (elev > 115 || rand() < 0.24) {
+      treeList.push({ x: wx, y: elev, z: wz, r: 9 + rand() * 14, h: 12 + rand() * 16 });
+      continue;
+    }
+
+    const rType = rand();
+    if (rType < 0.14 && elev < 95 && distFromCenter > 1600) {
+      // Modern Glass High-Rise Tower
+      const w = 22 + rand() * 26, d = 22 + rand() * 26;
+      const h = 42 + Math.pow(rand(), 1.5) * 125;
+      glassList.push({ x: wx, y: elev, z: wz, w, h, d, rot: rand() * Math.PI, tint: 0.72 + rand() * 0.25 });
+    } else if (rType < 0.56) {
+      // Mid-Rise Apartment Block (varied elongated/rectangular shapes & muted urban colors)
+      const w = 16 + rand() * 34, d = 14 + rand() * 24;
+      const h = 15 + rand() * 30;
+      aptList.push({ x: wx, y: elev, z: wz, w, h, d, rot: rand() * Math.PI, tint: 0.72 + rand() * 0.26 });
+    } else {
+      // Compact Low-Rise Coastal / Neighborhood Building
+      const w = 12 + rand() * 22, d = 12 + rand() * 20;
+      const h = 8 + rand() * 15;
+      lowList.push({ x: wx, y: elev, z: wz, w, h, d, rot: rand() * Math.PI, tint: 0.68 + rand() * 0.28 });
     }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  return tex;
+
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+
+  const emitBoxes = (list, mats, hueBase) => {
+    if (list.length === 0) return;
+    const im = new THREE.InstancedMesh(assets.boxGeo, mats, list.length);
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      dummy.position.set(b.x, b.y + b.h / 2 - 2.0, b.z);
+      dummy.scale.set(b.w, b.h, b.d);
+      dummy.rotation.set(0, b.rot, 0);
+      dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix);
+      col.setHSL(hueBase + (rand() - 0.5) * 0.06, 0.10 + rand() * 0.08, b.tint);
+      im.setColorAt(i, col);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    parentGroup.add(im);
+  };
+
+  emitBoxes(glassList, assets.glassMats, 0.58);
+  emitBoxes(aptList, assets.aptMats, isIst ? 0.08 : 0.12);
+  emitBoxes(lowList, assets.lowMats, isIst ? 0.06 : 0.55);
+
+  if (treeList.length > 0) {
+    const tm = new THREE.InstancedMesh(assets.treeGeo, assets.treeMat, treeList.length);
+    for (let i = 0; i < treeList.length; i++) {
+      const t = treeList[i];
+      dummy.position.set(t.x, t.y + t.h * 0.45 - 1.0, t.z);
+      dummy.scale.set(t.r, t.h, t.r);
+      dummy.rotation.set(0, rand() * Math.PI, 0);
+      dummy.updateMatrix();
+      tm.setMatrixAt(i, dummy.matrix);
+    }
+    tm.instanceMatrix.needsUpdate = true;
+    parentGroup.add(tm);
+  }
 }
 
 function buildOttomanMosque(parent, x, y, z, scale = 1.0) {
@@ -1395,71 +1514,8 @@ function buildAirportTerminalsAndLandmarks(mapKey) {
   // 4. REAL PARKED 3D .GLB AIRLINERS AT THE TERMINAL GATES!
   parkStaticAirlinersAtGates(terrainGroup);
 
-  // 2. DENSE 3D LIT CITY SKYLINE & NEIGHBORHOODS (1,900+ Instanced Buildings — 60 FPS!)
-  const facadeTex = createBuildingFacadeTexture(isIst);
-  const roofMat = new THREE.MeshStandardMaterial({ color: isIst ? 0xb4533c : 0x64748b, roughness: 0.8 });
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: facadeTex,
-    roughness: 0.62,
-    metalness: isIst ? 0.12 : 0.35,
-    emissive: new THREE.Color(state.weather === 'night' ? 0xf59e0b : 0x000000),
-    emissiveMap: facadeTex,
-    emissiveIntensity: state.weather === 'night' ? 0.9 : 0.0
-  });
-  // Box materials: [right, left, TOP ROOF (terracotta in Istanbul!), bottom, front, back]
-  const cityMats = [wallMat, wallMat, roofMat, wallMat, wallMat, wallMat];
-
-  const bldgCount = 1900;
-  const bldgGeo = new THREE.BoxGeometry(1, 1, 1);
-  const inst = new THREE.InstancedMesh(bldgGeo, cityMats, bldgCount);
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
-
-  let seed = mapKey === 'sf' ? 1337 : 2026;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  let idx = 0;
-  // Cluster A: Downtown Skyscraper Core (Financial District SF / Maslak-Levent Istanbul)
+  // 5. HERO LANDMARKS & ICONIC SUSPENSION BRIDGES (All surrounding 3D neighborhoods are now auto-placed on real DEM land!)
   const downtownCenter = mapKey === 'sf' ? { x: 1650, z: -4200 } : { x: 1450, z: -3800 };
-  for (let i = 0; i < 360 && idx < bldgCount; i++, idx++) {
-    const angle = rand() * Math.PI * 2;
-    const dist = Math.pow(rand(), 0.72) * 1450;
-    const bx = downtownCenter.x + Math.cos(angle) * dist;
-    const bz = downtownCenter.z + Math.sin(angle) * dist;
-    const coreFactor = Math.max(0.15, 1 - dist / 1500);
-    const w = 24 + rand() * 34;
-    const d = 24 + rand() * 34;
-    const h = 34 + Math.pow(rand(), 1.4) * 215 * coreFactor;
-    dummy.position.set(bx, h / 2, bz);
-    dummy.scale.set(w, h, d);
-    dummy.rotation.y = rand() * 0.4;
-    dummy.updateMatrix();
-    inst.setMatrixAt(idx, dummy.matrix);
-    color.setHSL(isIst ? 0.09 + rand() * 0.04 : 0.58 + rand() * 0.05, isIst ? 0.16 : 0.12, 0.72 + rand() * 0.24);
-    inst.setColorAt(idx, color);
-  }
-
-  // Cluster B: Dense Sunlit Terracotta-Roof Neighborhoods flanking coast & approach!
-  for (; idx < bldgCount; idx++) {
-    const side = rand() > 0.45 ? 1 : -1;
-    const bx = side * (620 + rand() * 3800);
-    const bz = -350 - rand() * 5900;
-    const w = 16 + rand() * 28;
-    const d = 16 + rand() * 28;
-    const h = 11 + Math.pow(rand(), 2.2) * 44;
-    dummy.position.set(bx, h / 2, bz);
-    dummy.scale.set(w, h, d);
-    dummy.rotation.y = Math.floor(rand() * 4) * (Math.PI / 2);
-    dummy.updateMatrix();
-    inst.setMatrixAt(idx, dummy.matrix);
-    color.setHSL(isIst ? 0.07 + rand() * 0.05 : 0.08 + rand() * 0.4, isIst ? 0.22 : 0.12, 0.72 + rand() * 0.24);
-    inst.setColorAt(idx, color);
-  }
-  inst.instanceMatrix.needsUpdate = true;
-  if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-  terrainGroup.add(inst);
-
-  // 3. HERO LANDMARKS & ICONIC SUSPENSION BRIDGES
   if (mapKey === 'sf') {
     const sfTower = new THREE.Mesh(
       new THREE.CylinderGeometry(16, 26, 326, 16),
