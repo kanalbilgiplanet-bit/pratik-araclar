@@ -75,16 +75,16 @@ const I18N = {
     tutHeader: 'TRAINING • STEP',
     tutSkip: 'Skip',
     tutApproach: [
-      { key: 'A / D', title: 'Align with Runway Centerline', sub: 'Counter the crosswind and line up with the white runway lights.' },
-      { key: 'Shift/Ctrl', title: 'Control Speed & Glideslope', sub: 'Keep 2 White + 2 Red PAPI lights at 135–145 KT.' },
-      { key: 'S / ↓', title: 'Gentle Flare before Touchdown!', sub: 'Below 50 ft, ease throttle down & pull nose up slightly for <60 FPM!' },
-      { key: '✓', title: 'Touchdown & Braking!', sub: 'Hold centerline while the autobrakes bring you to a stop.' }
+      { key: 'A / D', title: 'Align with Runway Centerline', sub: 'Counter crosswind with A/D. Drag mouse left-click to look around!' },
+      { key: 'X / Z', title: 'Control Speed & Glideslope', sub: 'Use X/Z (or 1–9) for throttle. Keep 2 White + 2 Red PAPI at 140 KT.' },
+      { key: 'S / ↓', title: 'Gentle Flare before Touchdown!', sub: 'Below 50 ft, cut throttle (Z / 0) & pull nose up slightly for <60 FPM!' },
+      { key: '✓', title: 'Touchdown & Braking!', sub: 'Hold centerline while autobrakes bring you to a smooth stop.' }
     ],
     tutTakeoff: [
-      { key: 'SHIFT', title: 'Advance Throttle to Takeoff Power', sub: 'Hold Shift (or X) until engine N1 reaches 90%+.' },
+      { key: 'X / 9', title: 'Advance Throttle to Takeoff Power', sub: 'Hold X (or press 9) until engine N1 reaches 90%+. No Shift needed!' },
       { key: 'S / ↓', title: 'Rotate & Lift Off at 130 KT', sub: 'Gently pull back on S or ↓ to climb smoothly into the sky.' },
-      { key: 'G', title: 'Retract Landing Gear', sub: 'You are airborne! Press G to retract the wheels.' },
-      { key: 'A / D', title: 'Climb & Explore!', sub: 'Fly over the real satellite city or turn around to land!' }
+      { key: 'G', title: 'Retract Landing Gear', sub: 'You are airborne! Press G and watch the landing gear fold up.' },
+      { key: 'MOUSE', title: 'Explore in 360°!', sub: 'Left-click & drag anywhere to orbit the camera around your aircraft!' }
     ],
     ranks: {
       butter: { tag: 'S+ RANK • TOP 1%', title: 'PURE BUTTER! 🧈', sub: "Passengers didn't even feel the wheels touch down!" },
@@ -149,16 +149,16 @@ const I18N = {
     tutHeader: 'EĞİTİM • ADIM',
     tutSkip: 'Eğitimi Geç',
     tutApproach: [
-      { key: 'A / D', title: 'Pist Ortasına Hizalan', sub: 'Yan rüzgâra karşı A ve D tuşlarıyla uçağı pistin tam ortasına getir.' },
-      { key: 'Shift/Ctrl', title: 'Hızı ve Süzülüşü Dengele', sub: 'PAPI ışıklarını 2 Beyaz + 2 Kırmızı tut, hızı 135–145 KT ayarla.' },
-      { key: 'S / ↓', title: 'Palye Yap! Burnu Hafif Kaldır', sub: '50 ft altına inince gazı kıs, S veya ↓ ile burnu hafif kaldır (-60 FPM altı = Butter!).' },
+      { key: 'A / D', title: 'Pist Ortasına Hizalan', sub: 'A/D ile pisti ortala. Sol tık basılı tutup etrafa 360° bakabilirsin!' },
+      { key: 'X / Z', title: 'Hızı ve Süzülüşü Dengele', sub: 'Gaz için X / Z (veya 1–9) kullan. 2 Beyaz + 2 Kırmızı PAPI koru.' },
+      { key: 'S / ↓', title: 'Palye Yap! Burnu Hafif Kaldır', sub: '50 ft altında gazı kıs (Z / 0), S ile burnu hafif kaldır (-60 FPM = Butter!).' },
       { key: '✓', title: 'Teker Koyuldu & Frenleme!', sub: 'Otomatik frenler uçağı durdururken pist ortasında kal.' }
     ],
     tutTakeoff: [
-      { key: 'SHIFT', title: 'Kalkış İçin Gazı Aç', sub: 'Motor gücü %90 üzerine çıkana kadar Shift (veya X) tuşuna basılı tut.' },
+      { key: 'X / 9', title: 'Kalkış İçin Gazı Aç', sub: 'X tuşuna basılı tut veya 9 tuşuna basıp gazı tam aç! (Shift gerekmez)' },
       { key: 'S / ↓', title: '130 KT Hızda Burnu Kaldır', sub: 'S veya ↓ tuşuna hafifçe basarak yumuşakça havalan.' },
-      { key: 'G', title: 'İniş Takımını Topla', sub: 'Havalandın! Tekerlekleri kapatmak için G tuşuna bas.' },
-      { key: 'A / D', title: 'Tırmanış Başarılı!', sub: 'Gerçek uydu şehrinin üzerinde uçabilir veya piste dönüp inebilirsin!' }
+      { key: 'G', title: 'İniş Takımını Topla', sub: 'Havalandın! G tuşuna bas ve tekerlerin gövdeye katlanmasını izle.' },
+      { key: 'FARE', title: '360° Serbest Bakış!', sub: 'Fare sol tık basılı tutup etrafı ve İstanbul/SF manzarasını izle!' }
     ],
     ranks: {
       butter: { tag: 'S+ RÜTBE • İLK %1', title: 'TEREYAĞI GİBİ! 🧈', sub: 'Yolcular tekerlerin piste değdiğini bile hissetmedi!' },
@@ -310,17 +310,23 @@ const state = {
   rolloutTimer: 0,
   lastCalloutAlt: 999,
   tutStep: 0,
-  tutSkipped: false
+  tutSkipped: false,
+  gearAnim: 1.0, // 1.0 = fully extended, 0.0 = fully retracted
+  camOrbitYaw: 0,
+  camOrbitPitch: 0.14,
+  camZoom: 42
 };
 
 const keys = {};
 const joy = { active: false, x: 0, y: 0 };
+const mouseOrbit = { dragging: false, lastX: 0, lastY: 0 };
 
 // Three.js Globals
 let scene, camera, renderer, composer, bloomPass, clock, pmremGenerator;
 let sky, sunVec = new THREE.Vector3(), dirLight, hemiLight;
 let cloudDome, waterMesh, rainSystem;
 let worldGroup, terrainGroup, aircraftGroup, loadedModelCache = {};
+let gearParts = null;
 let papiLights3D = [], strobeLights = [], particles = [];
 let lobbyOrbit = 0;
 
@@ -605,26 +611,26 @@ function applyAtmosphere() {
   let fogDensity = 0.000095;
 
   if (state.weather === 'sunset') {
-    elevation = 8.5;
-    azimuth = -130;
-    skyU['turbidity'].value = 6.5;
-    skyU['rayleigh'].value = 2.4;
-    skyU['mieCoefficient'].value = 0.0045;
-    skyU['mieDirectionalG'].value = 0.80;
-    dirLight.color.setHex(0xffc994);
-    dirLight.intensity = 2.4;
-    hemiLight.color.setHex(0x93c5fd);
-    hemiLight.groundColor.setHex(0x1e293b);
-    hemiLight.intensity = 0.85;
-    cU.uCloudColor.value.setHex(0xfff1e0);
-    cU.uShadowColor.value.setHex(0x3b4d6b);
-    cU.uCoverage.value = 0.50;
-    wU.uSunColor.value.setHex(0xffb570);
-    wU.uDeepColor.value.setHex(0x0c2138);
-    wU.uSkyColor.value.setHex(0x6d8299);
-    fogColor = 0x8ea0b5;
-    fogDensity = 0.000055;
-    bloomPass.strength = 0.22;
+    elevation = 16.5;
+    azimuth = -132;
+    skyU['turbidity'].value = 4.2;
+    skyU['rayleigh'].value = 1.8;
+    skyU['mieCoefficient'].value = 0.004;
+    skyU['mieDirectionalG'].value = 0.78;
+    dirLight.color.setHex(0xffe4c4);
+    dirLight.intensity = 3.2;
+    hemiLight.color.setHex(0xbae6fd);
+    hemiLight.groundColor.setHex(0x475569);
+    hemiLight.intensity = 1.25;
+    cU.uCloudColor.value.setHex(0xffffff);
+    cU.uShadowColor.value.setHex(0x64748b);
+    cU.uCoverage.value = 0.52;
+    wU.uSunColor.value.setHex(0xffd5a1);
+    wU.uDeepColor.value.setHex(0x163959);
+    wU.uSkyColor.value.setHex(0x7aa4c7);
+    fogColor = 0xaec6db;
+    fogDensity = 0.000042;
+    bloomPass.strength = 0.18;
   } else if (state.weather === 'day') {
     elevation = 34;
     azimuth = -135;
@@ -1043,20 +1049,34 @@ function buildPhotorealisticRunway(ap) {
   }
 }
 
-function createBuildingFacadeTexture() {
+function createBuildingFacadeTexture(isIstanbul = false) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#2b3342';
-  ctx.fillRect(0, 0, 256, 512);
-  // Concrete floor slabs & glass window bays
-  for (let y = 8; y < 504; y += 18) {
-    ctx.fillStyle = '#1e2633';
-    ctx.fillRect(0, y, 256, 11);
-    for (let x = 6; x < 248; x += 20) {
-      const lit = Math.random() < 0.36;
-      ctx.fillStyle = lit ? (Math.random() < 0.65 ? '#fde68a' : '#bae6fd') : '#38465e';
-      ctx.fillRect(x, y + 1, 13, 9);
+  if (isIstanbul) {
+    // Authentic Istanbul warm cream/beige stucco apartments with terracotta roof band at top!
+    ctx.fillStyle = '#e7dfd1';
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.fillStyle = '#a8422b'; // Terracotta roof strip
+    ctx.fillRect(0, 0, 256, 36);
+    for (let y = 48; y < 500; y += 26) {
+      for (let x = 10; x < 246; x += 26) {
+        const lit = Math.random() < 0.25;
+        ctx.fillStyle = lit ? '#fef08a' : '#475569';
+        ctx.fillRect(x, y, 16, 14);
+      }
+    }
+  } else {
+    ctx.fillStyle = '#5c6b7f';
+    ctx.fillRect(0, 0, 256, 512);
+    for (let y = 8; y < 504; y += 18) {
+      ctx.fillStyle = '#3c495c';
+      ctx.fillRect(0, y, 256, 11);
+      for (let x = 6; x < 248; x += 20) {
+        const lit = Math.random() < 0.36;
+        ctx.fillStyle = lit ? (Math.random() < 0.65 ? '#fde68a' : '#e0f2fe') : '#64748b';
+        ctx.fillRect(x, y + 1, 13, 9);
+      }
     }
   }
   const tex = new THREE.CanvasTexture(c);
@@ -1066,10 +1086,38 @@ function createBuildingFacadeTexture() {
   return tex;
 }
 
+function buildOttomanMosque(parent, x, y, z, scale = 1.0) {
+  const mg = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf5efe6, roughness: 0.72 });
+  const domeMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.35 });
+
+  // Main prayer hall
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(54, 24, 54), stoneMat);
+  hall.position.y = 12;
+  mg.add(hall);
+  // Great Central Dome
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(24, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), domeMat);
+  dome.position.y = 22;
+  mg.add(dome);
+  // 4 Slender Minarets
+  [[-30, -30], [30, -30], [-30, 30], [30, 30]].forEach(([mx, mz]) => {
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.4, 62, 8), stoneMat);
+    shaft.position.set(mx, 31, mz);
+    mg.add(shaft);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(2.1, 12, 8), domeMat);
+    tip.position.set(mx, 68, mz);
+    mg.add(tip);
+  });
+  mg.position.set(x, y, z);
+  mg.scale.setScalar(scale);
+  parent.add(mg);
+}
+
 function buildAirportTerminalsAndLandmarks(mapKey) {
+  const isIst = mapKey === 'istanbul';
   // 1. Airport Terminal Concourses, Gates & Control Tower
-  const termMat = new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.62, metalness: 0.25 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.15, metalness: 0.85 });
+  const termMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.25 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.15, metalness: 0.8 });
 
   [
     [195, -750, 95, 22, 340],
@@ -1095,62 +1143,64 @@ function buildAirportTerminalsAndLandmarks(mapKey) {
   beacon.position.set(150, 74, -1080);
   terrainGroup.add(beacon);
 
-  // 2. DENSE 3D LIT CITY SKYLINE & NEIGHBORHOODS (1,800+ Instanced Buildings — 60 FPS!)
-  const facadeTex = createBuildingFacadeTexture();
-  const cityMat = new THREE.MeshStandardMaterial({
+  // 2. DENSE 3D LIT CITY SKYLINE & NEIGHBORHOODS (1,900+ Instanced Buildings — 60 FPS!)
+  const facadeTex = createBuildingFacadeTexture(isIst);
+  const roofMat = new THREE.MeshStandardMaterial({ color: isIst ? 0xb4533c : 0x64748b, roughness: 0.8 });
+  const wallMat = new THREE.MeshStandardMaterial({
     map: facadeTex,
-    roughness: 0.55,
-    metalness: 0.35,
-    emissive: new THREE.Color(state.weather === 'night' ? 0xf59e0b : (state.weather === 'sunset' ? 0xb45309 : 0x000000)),
+    roughness: 0.62,
+    metalness: isIst ? 0.12 : 0.35,
+    emissive: new THREE.Color(state.weather === 'night' ? 0xf59e0b : 0x000000),
     emissiveMap: facadeTex,
-    emissiveIntensity: state.weather === 'night' ? 0.95 : (state.weather === 'sunset' ? 0.38 : 0.0)
+    emissiveIntensity: state.weather === 'night' ? 0.9 : 0.0
   });
+  // Box materials: [right, left, TOP ROOF (terracotta in Istanbul!), bottom, front, back]
+  const cityMats = [wallMat, wallMat, roofMat, wallMat, wallMat, wallMat];
 
-  const bldgCount = 1600;
+  const bldgCount = 1900;
   const bldgGeo = new THREE.BoxGeometry(1, 1, 1);
-  const inst = new THREE.InstancedMesh(bldgGeo, cityMat, bldgCount);
+  const inst = new THREE.InstancedMesh(bldgGeo, cityMats, bldgCount);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
 
-  // Deterministic pseudo-random so city looks consistent every flight
   let seed = mapKey === 'sf' ? 1337 : 2026;
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   let idx = 0;
-  // Cluster A: Dense Downtown Skyscraper Core (visible directly ahead-right on climbout & City Start!)
+  // Cluster A: Downtown Skyscraper Core (Financial District SF / Maslak-Levent Istanbul)
   const downtownCenter = mapKey === 'sf' ? { x: 1650, z: -4200 } : { x: 1450, z: -3800 };
-  for (let i = 0; i < 380 && idx < bldgCount; i++, idx++) {
+  for (let i = 0; i < 360 && idx < bldgCount; i++, idx++) {
     const angle = rand() * Math.PI * 2;
-    const dist = Math.pow(rand(), 0.7) * 1450;
+    const dist = Math.pow(rand(), 0.72) * 1450;
     const bx = downtownCenter.x + Math.cos(angle) * dist;
     const bz = downtownCenter.z + Math.sin(angle) * dist;
     const coreFactor = Math.max(0.15, 1 - dist / 1500);
-    const w = 26 + rand() * 38;
-    const d = 26 + rand() * 38;
-    const h = 38 + Math.pow(rand(), 1.4) * 235 * coreFactor;
+    const w = 24 + rand() * 34;
+    const d = 24 + rand() * 34;
+    const h = 34 + Math.pow(rand(), 1.4) * 215 * coreFactor;
     dummy.position.set(bx, h / 2, bz);
     dummy.scale.set(w, h, d);
     dummy.rotation.y = rand() * 0.4;
     dummy.updateMatrix();
     inst.setMatrixAt(idx, dummy.matrix);
-    color.setHSL(0.58 + rand() * 0.06, 0.14, 0.42 + rand() * 0.35);
+    color.setHSL(isIst ? 0.09 + rand() * 0.04 : 0.58 + rand() * 0.05, isIst ? 0.16 : 0.12, 0.72 + rand() * 0.24);
     inst.setColorAt(idx, color);
   }
 
-  // Cluster B: Coastal & Peninsula Urban Neighborhoods (flanking runway approach & departure!)
+  // Cluster B: Dense Sunlit Terracotta-Roof Neighborhoods flanking coast & approach!
   for (; idx < bldgCount; idx++) {
     const side = rand() > 0.45 ? 1 : -1;
-    const bx = side * (620 + rand() * 3600);
-    const bz = -500 - rand() * 5800;
-    const w = 18 + rand() * 34;
-    const d = 18 + rand() * 34;
-    const h = 12 + Math.pow(rand(), 2.2) * 58;
+    const bx = side * (620 + rand() * 3800);
+    const bz = -350 - rand() * 5900;
+    const w = 16 + rand() * 28;
+    const d = 16 + rand() * 28;
+    const h = 11 + Math.pow(rand(), 2.2) * 44;
     dummy.position.set(bx, h / 2, bz);
     dummy.scale.set(w, h, d);
     dummy.rotation.y = Math.floor(rand() * 4) * (Math.PI / 2);
     dummy.updateMatrix();
     inst.setMatrixAt(idx, dummy.matrix);
-    color.setHSL(0.08 + rand() * 0.5, 0.12, 0.38 + rand() * 0.32);
+    color.setHSL(isIst ? 0.07 + rand() * 0.05 : 0.08 + rand() * 0.4, isIst ? 0.22 : 0.12, 0.72 + rand() * 0.24);
     inst.setColorAt(idx, color);
   }
   inst.instanceMatrix.needsUpdate = true;
@@ -1159,40 +1209,40 @@ function buildAirportTerminalsAndLandmarks(mapKey) {
 
   // 3. HERO LANDMARKS & ICONIC SUSPENSION BRIDGES
   if (mapKey === 'sf') {
-    // Salesforce Tower (Tapered glass skyscraper in Downtown SF)
     const sfTower = new THREE.Mesh(
       new THREE.CylinderGeometry(16, 26, 326, 16),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.18, metalness: 0.82 })
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.75 })
     );
     sfTower.position.set(downtownCenter.x, 163, downtownCenter.z);
     terrainGroup.add(sfTower);
 
-    // Transamerica Pyramid
     const pyramid = new THREE.Mesh(
       new THREE.ConeGeometry(28, 260, 4),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.2 })
     );
     pyramid.position.set(downtownCenter.x - 240, 130, downtownCenter.z - 280);
     terrainGroup.add(pyramid);
 
-    // Iconic Crimson Golden Gate Bridge spanning the strait!
     buildSuspensionBridge(terrainGroup, -1250, -5600, 1400, 0xc2410c, 0.35);
-    // San Francisco-Oakland Bay Bridge!
-    buildSuspensionBridge(terrainGroup, 2650, -4550, 1600, 0xcbd5e1, -0.45);
+    buildSuspensionBridge(terrainGroup, 2650, -4550, 1600, 0xe2e8f0, -0.45);
   } else {
-    // Istanbul 15 Temmuz Şehitler Köprüsü (Illuminated Bosphorus Suspension Bridge!)
-    buildSuspensionBridge(terrainGroup, 1950, -4600, 1450, 0xe2e8f0, 0.28, true);
+    // Istanbul 15 Temmuz Şehitler Köprüsü
+    buildSuspensionBridge(terrainGroup, 1950, -4600, 1450, 0xf1f5f9, 0.28, true);
+
+    // Iconic Ottoman Mosques (Sultanahmet / Süleymaniye / Çamlıca style!)
+    buildOttomanMosque(terrainGroup, 950, 2, -2950, 1.35);
+    buildOttomanMosque(terrainGroup, -950, 2, -3200, 1.15);
 
     // Galata Tower
-    const gShaft = new THREE.Mesh(new THREE.CylinderGeometry(11, 12.5, 72, 14), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.8 }));
+    const gShaft = new THREE.Mesh(new THREE.CylinderGeometry(11, 12.5, 72, 14), new THREE.MeshStandardMaterial({ color: 0xe7e0d3, roughness: 0.78 }));
     gShaft.position.set(downtownCenter.x - 320, 36, downtownCenter.z + 450);
     terrainGroup.add(gShaft);
-    const gCone = new THREE.Mesh(new THREE.ConeGeometry(13, 24, 14), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    const gCone = new THREE.Mesh(new THREE.ConeGeometry(13, 24, 14), new THREE.MeshStandardMaterial({ color: 0x475569 }));
     gCone.position.set(downtownCenter.x - 320, 84, downtownCenter.z + 450);
     terrainGroup.add(gCone);
 
-    // Maiden's Tower (Kız Kulesi) on Bosphorus Islet
-    const islet = new THREE.Mesh(new THREE.CylinderGeometry(34, 40, 4, 12), new THREE.MeshStandardMaterial({ color: 0x78716c }));
+    // Maiden's Tower (Kız Kulesi)
+    const islet = new THREE.Mesh(new THREE.CylinderGeometry(34, 40, 4, 12), new THREE.MeshStandardMaterial({ color: 0xa8a29e }));
     islet.position.set(1450, 2, -2650);
     terrainGroup.add(islet);
     const kiz = new THREE.Mesh(new THREE.CylinderGeometry(6, 7.5, 28, 10), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
@@ -1318,7 +1368,53 @@ async function loadAircraftGLB(key) {
   aircraftGroup.add(strobeL, strobeR, beaconTop);
   strobeLights.push(strobeL, strobeR, beaconTop);
 
+  // Add Real 3D Animated Retractable Landing Gear (Nose + Left/Right Main Bogies!)
+  gearParts = buildAnimatedLandingGear(spec.targetWingspan);
+  aircraftGroup.add(gearParts.group);
+
   resetAircraftTransform();
+}
+
+function buildAnimatedLandingGear(wingspan) {
+  const group = new THREE.Group();
+  const strutMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.75 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+  const scale = wingspan / 36;
+
+  // Nose Gear Pivot (folds forward & up into belly on G!)
+  const nosePivot = new THREE.Group();
+  nosePivot.position.set(0, 2.3 * scale, -11.5 * scale);
+  const noseStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.16 * scale, 2.5 * scale, 8), strutMat);
+  noseStrut.position.y = -1.25 * scale;
+  nosePivot.add(noseStrut);
+  [-0.28, 0.28].forEach(wx => {
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * scale, 0.42 * scale, 0.22 * scale, 12), tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.position.set(wx * scale, -2.35 * scale, 0);
+    nosePivot.add(tire);
+  });
+  group.add(nosePivot);
+
+  // Left & Right Main Gear Pivots (fold inward into wing root bays on G!)
+  const leftPivot = new THREE.Group();
+  leftPivot.position.set(-3.4 * scale, 2.5 * scale, 1.4 * scale);
+  const rightPivot = new THREE.Group();
+  rightPivot.position.set(3.4 * scale, 2.5 * scale, 1.4 * scale);
+
+  [leftPivot, rightPivot].forEach(pv => {
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.2 * scale, 2.7 * scale, 8), strutMat);
+    strut.position.y = -1.35 * scale;
+    pv.add(strut);
+    [-0.38, 0.38].forEach(wx => {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.58 * scale, 0.58 * scale, 0.3 * scale, 12), tireMat);
+      tire.rotation.z = Math.PI / 2;
+      tire.position.set(wx * scale, -2.45 * scale, 0);
+      pv.add(tire);
+    });
+    group.add(pv);
+  });
+
+  return { group, nosePivot, leftPivot, rightPivot };
 }
 
 // ============================================================================
@@ -1369,6 +1465,10 @@ function resetAircraftTransform() {
 
   state.rolloutTimer = 0;
   state.lastCalloutAlt = 999;
+  state.gearAnim = state.gearDown ? 1.0 : 0.0;
+  state.camOrbitYaw = 0;
+  state.camOrbitPitch = 0.14;
+  state.camZoom = 42;
 
   const mobSlider = document.getElementById('mobThrottleSlider');
   if (mobSlider) mobSlider.value = Math.round(state.throttle * 100);
@@ -1626,6 +1726,17 @@ function updateFlightPhysics(dt) {
   const blink = (Math.floor(clock.elapsedTime * 2.2) % 2 === 0);
   strobeLights.forEach((s, i) => { s.visible = i === 2 ? !blink : blink; });
 
+  // Animate 3D Retractable Landing Gear (smooth 1.6s hydraulic fold!)
+  const gearTarget = state.gearDown ? 1.0 : 0.0;
+  state.gearAnim += Math.sign(gearTarget - state.gearAnim) * Math.min(Math.abs(gearTarget - state.gearAnim), dt * 0.65);
+  if (gearParts) {
+    const t = state.gearAnim; // 1 = extended, 0 = folded into belly
+    gearParts.group.visible = t > 0.02;
+    gearParts.nosePivot.rotation.x = -(1 - t) * (Math.PI * 0.52);
+    gearParts.leftPivot.rotation.z = (1 - t) * (Math.PI * 0.52);
+    gearParts.rightPivot.rotation.z = -(1 - t) * (Math.PI * 0.52);
+  }
+
   updateParticles(dt);
 
   if (rainSystem) {
@@ -1736,12 +1847,21 @@ function updateCamera(dt) {
   const euler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
 
   if (state.camMode === 0) {
-    // Cinematic Follow Cam
+    // Cinematic Follow Cam with 360° Left-Click Mouse Orbit & Scroll Zoom!
     aircraftGroup.visible = true;
-    const off = new THREE.Vector3(0, 11.5, 42).applyEuler(new THREE.Euler(state.pitch * 0.25, state.yaw, 0, 'YXZ'));
-    camera.position.lerp(state.pos.clone().add(off), Math.min(1, dt * 8));
-    const tgt = state.pos.clone().add(new THREE.Vector3(0, 3.2, -55).applyEuler(euler));
-    camera.lookAt(tgt);
+    const camYaw = state.yaw + state.camOrbitYaw;
+    const camPitch = state.pitch * 0.25 + state.camOrbitPitch;
+    const dist = state.camZoom;
+    const off = new THREE.Vector3(
+      Math.sin(camYaw) * Math.cos(camPitch) * dist,
+      Math.sin(camPitch) * dist + 4.5,
+      Math.cos(camYaw) * Math.cos(camPitch) * dist
+    );
+    camera.position.lerp(state.pos.clone().add(off), Math.min(1, dt * 10));
+    const lookOff = Math.abs(state.camOrbitYaw) > 0.08
+      ? new THREE.Vector3(0, 2.5, 0)
+      : new THREE.Vector3(0, 3.2, -55).applyEuler(euler);
+    camera.lookAt(state.pos.clone().add(lookOff));
   } else if (state.camMode === 1) {
     // Cockpit View
     aircraftGroup.visible = false;
@@ -2264,11 +2384,50 @@ function setupInputs() {
       if (e.code === 'KeyC') cycleCamera();
       if (e.code === 'Escape') returnToLobby();
       if (e.code === 'Space') { e.preventDefault(); retryApproach(); }
+      // Instant 0-9 throttle presets (No Shift spamming -> No Windows Sticky Keys!)
+      if (e.code.startsWith('Digit') && document.activeElement?.tagName !== 'INPUT') {
+        const d = parseInt(e.code.replace('Digit', ''), 10);
+        if (!isNaN(d)) {
+          state.throttle = d === 0 ? 0 : (d === 9 ? 1.0 : d / 9);
+          const sl = document.getElementById('mobThrottleSlider');
+          if (sl) sl.value = Math.round(state.throttle * 100);
+        }
+      }
     } else if (state.phase === 'ended' && e.code === 'Space') {
       e.preventDefault(); retryApproach();
     }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  // Left-Click Mouse Drag 360° Free Orbit Camera + Wheel Zoom + Double-Click Snap Back
+  const canvasWrap = document.getElementById('gameCanvasWrap');
+  if (canvasWrap) {
+    canvasWrap.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || state.phase === 'lobby') return;
+      mouseOrbit.dragging = true;
+      mouseOrbit.lastX = e.clientX;
+      mouseOrbit.lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseOrbit.dragging) return;
+      const dx = e.clientX - mouseOrbit.lastX;
+      const dy = e.clientY - mouseOrbit.lastY;
+      mouseOrbit.lastX = e.clientX;
+      mouseOrbit.lastY = e.clientY;
+      state.camOrbitYaw -= dx * 0.0065;
+      state.camOrbitPitch = Math.max(-0.25, Math.min(1.15, state.camOrbitPitch + dy * 0.005));
+    });
+    window.addEventListener('mouseup', () => { mouseOrbit.dragging = false; });
+    canvasWrap.addEventListener('dblclick', () => {
+      state.camOrbitYaw = 0;
+      state.camOrbitPitch = 0.14;
+      state.camZoom = 42;
+    });
+    canvasWrap.addEventListener('wheel', (e) => {
+      if (state.phase === 'lobby') return;
+      state.camZoom = Math.max(22, Math.min(95, state.camZoom + e.deltaY * 0.04));
+    }, { passive: true });
+  }
 
   const zone = document.getElementById('joystickZone');
   const knob = document.getElementById('joystickKnob');
