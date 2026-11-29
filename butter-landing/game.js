@@ -308,7 +308,9 @@ const state = {
   touchdownScore: 0,
   touchdownRankKey: 'butter',
   rolloutTimer: 0,
-  lastCalloutAlt: 999
+  lastCalloutAlt: 999,
+  tutStep: 0,
+  tutSkipped: false
 };
 
 const keys = {};
@@ -374,10 +376,14 @@ async function init() {
   syncLobbyUI();
 
   setLoadingProgress(45, 'Loading real 3D Boeing 737 & satellite terrain...');
-  await Promise.all([
-    loadAircraftGLB(state.aircraft),
-    buildAirportWorld(state.map)
-  ]);
+  try {
+    await Promise.all([
+      loadAircraftGLB(state.aircraft),
+      buildAirportWorld(state.map)
+    ]);
+  } catch (err) {
+    console.error('Init asset warning:', err);
+  }
 
   setLoadingProgress(100, 'Ready for departure!');
   setTimeout(() => {
@@ -386,7 +392,7 @@ async function init() {
       veil.style.opacity = '0';
       setTimeout(() => veil.classList.add('hidden'), 500);
     }
-  }, 350);
+  }, 300);
 
   window.addEventListener('resize', onWindowResize);
   exposeGlobals();
@@ -1228,7 +1234,8 @@ function updateInteractiveTutorial() {
     if (state.phase === 'rollout') state.tutStep = 3;
   }
 
-  const cur = steps[Math.min(state.tutStep, steps.length - 1)];
+  const cur = steps[Math.min(state.tutStep || 0, steps.length - 1)];
+  if (!cur) return;
   const badge = document.getElementById('tutBadge');
   const keyEl = document.getElementById('tutKey');
   const titleEl = document.getElementById('tutTitle');
