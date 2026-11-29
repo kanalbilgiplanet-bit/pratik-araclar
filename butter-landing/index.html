@@ -195,9 +195,10 @@
   <!-- ========================================================================= -->
   <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 overflow-y-auto pointer-events-none">
     
-    <!-- Subtle cinematic readability vignette (keeps center 3D aircraft & sky bright and vivid!) -->
-    <div class="fixed inset-0 bg-gradient-to-r from-[#060913]/72 via-transparent to-[#060913]/72 pointer-events-none -z-10"></div>
-    <div class="fixed inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#060913]/90 via-[#060913]/45 to-transparent pointer-events-none -z-10"></div>
+    <!-- Cinematic AAA Movie-Poster Backdrop Scrims (Deep twilight top + warm amber horizon + crisp text contrast!) -->
+    <div id="lobbyBackdropImg" class="fixed inset-0 bg-cover bg-center opacity-55 transition-all duration-700 pointer-events-none -z-20" style="background-image: url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1920&q=85');"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-[#060914]/92 via-[#091124]/55 to-[#060914]/95 pointer-events-none -z-10"></div>
+    <div class="fixed inset-0 bg-gradient-to-r from-[#060914]/88 via-transparent to-[#060914]/88 pointer-events-none -z-10"></div>
 
     <!-- Top Header Row -->
     <div class="w-full flex items-start justify-between gap-2 pointer-events-auto">
@@ -371,32 +372,50 @@
         <span class="text-[10px] font-mono-hud font-bold uppercase tracking-widest text-slate-400" data-i18n="selectAircraft">SELECT 3D AIRCRAFT (REAL GLB MODELS)</span>
         <span class="text-[10px] text-slate-500 hidden sm:inline">Terrain: Esri World Imagery + AWS Terrarium DEM • Models: amvlab (CC BY 4.0)</span>
       </div>
-      <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl">
-        <button onclick="selectAircraft('b737')" id="fleet_b737" class="fleet-card active rounded-xl p-2.5 sm:p-3 text-left flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[9px] font-mono-hud text-orange-300 font-bold">01 • AIRLINER</div>
-            <div class="text-xs sm:text-sm font-black text-white">Boeing 737-800</div>
-            <div class="text-[10px] text-slate-400 hidden sm:block">Classic Butter Jet</div>
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 max-w-2xl">
+        <button onclick="selectAircraft('b737')" id="fleet_b737" class="fleet-card active group relative overflow-hidden rounded-2xl text-left flex flex-col h-24 sm:h-28">
+          <img src="https://images.unsplash.com/photo-1583500178690-f7fd59cc1062?auto=format&fit=crop&w=480&q=80" alt="Boeing 737-800" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
+          <div class="relative p-2.5 sm:p-3 flex flex-col justify-between h-full">
+            <div class="flex items-center justify-between">
+              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">1</span>
+              <span class="px-1.5 py-0.5 rounded bg-orange-500/25 border border-orange-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-orange-300" data-i18n="tagAirliner">AIRLINER</span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Boeing 737-800</div>
+              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subB737">Classic narrowbody jet</div>
+            </div>
           </div>
-          <span class="text-xl sm:text-2xl">✈️</span>
         </button>
 
-        <button onclick="selectAircraft('a320')" id="fleet_a320" class="fleet-card rounded-xl p-2.5 sm:p-3 text-left flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[9px] font-mono-hud text-cyan-300 font-bold">02 • AIRLINER</div>
-            <div class="text-xs sm:text-sm font-black text-white">Airbus A320neo</div>
-            <div class="text-[10px] text-slate-400 hidden sm:block">Fly-by-Wire Smooth</div>
+        <button onclick="selectAircraft('a320')" id="fleet_a320" class="fleet-card group relative overflow-hidden rounded-2xl text-left flex flex-col h-24 sm:h-28">
+          <img src="https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=480&q=80" alt="Airbus A320neo" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
+          <div class="relative p-2.5 sm:p-3 flex flex-col justify-between h-full">
+            <div class="flex items-center justify-between">
+              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">2</span>
+              <span class="px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-cyan-300" data-i18n="tagAirliner">AIRLINER</span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Airbus A320neo</div>
+              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subA320">Fly-by-wire smooth</div>
+            </div>
           </div>
-          <span class="text-xl sm:text-2xl">🛫</span>
         </button>
 
-        <button onclick="selectAircraft('b787')" id="fleet_b787" class="fleet-card rounded-xl p-2.5 sm:p-3 text-left flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[9px] font-mono-hud text-emerald-300 font-bold">03 • WIDEBODY</div>
-            <div class="text-xs sm:text-sm font-black text-white">Boeing 787-9</div>
-            <div class="text-[10px] text-slate-400 hidden sm:block">Dreamliner Heavy</div>
+        <button onclick="selectAircraft('b787')" id="fleet_b787" class="fleet-card group relative overflow-hidden rounded-2xl text-left flex flex-col h-24 sm:h-28">
+          <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=480&q=80" alt="Boeing 787-9" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
+          <div class="relative p-2.5 sm:p-3 flex flex-col justify-between h-full">
+            <div class="flex items-center justify-between">
+              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">3</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-emerald-300" data-i18n="tagWidebody">WIDEBODY</span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Boeing 787-9</div>
+              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subB787">Dreamliner heavy jet</div>
+            </div>
           </div>
-          <span class="text-xl sm:text-2xl">🌍</span>
         </button>
       </div>
     </div>

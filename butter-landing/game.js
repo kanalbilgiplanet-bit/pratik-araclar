@@ -72,6 +72,18 @@ const I18N = {
     pauseTitle: 'FLIGHT PAUSED',
     pauseSub: 'Simulation paused automatically while you were away. Your aircraft is safe!',
     pauseResume: 'Resume Flight',
+    tagAirliner: 'AIRLINER',
+    tagWidebody: 'WIDEBODY',
+    subB737: 'Classic narrowbody jet',
+    subA320: 'Fly-by-wire smooth',
+    subB787: 'Dreamliner heavy jet',
+    runwaySub: 'Full takeoff & circuit',
+    fleetBadges: { b737: 'COMMERCIAL AIRLINER', a320: 'FLY-BY-WIRE AIRLINER', b787: 'WIDEBODY LONG-HAUL' },
+    fleetDescs: {
+      b737: "The world's most iconic twin-engine narrowbody jet. Balanced roll authority and classic flare feel for sub-50 FPM butter landings.",
+      a320: 'Ultra-smooth fly-by-wire handling with modern sharklets and quiet CFM LEAP-1A engines. Ideal for precision crosswind approaches.',
+      b787: 'Composite widebody heavy jet with swept raked wings and massive inertia. Mastering a sub-50 FPM touchdown in this giant is pure art.'
+    },
     callsignPlaceholder: 'PILOT CALLSIGN',
     stallWarn: '⚠️ STALL — ADD THROTTLE',
     crashReasons: {
@@ -154,6 +166,18 @@ const I18N = {
     pauseTitle: 'UÇUŞ DURAKLATILDI',
     pauseSub: 'Başka pencereye geçtiğiniz için uçuş otomatik duraklatıldı. Uçağınız güvende!',
     pauseResume: 'Uçuşa Devam Et',
+    tagAirliner: 'YOLCU UÇAĞI',
+    tagWidebody: 'GENİŞ GÖVDE',
+    subB737: 'Klasik dar gövde jet',
+    subA320: 'Akıcı fly-by-wire',
+    subB787: 'Uzun menzil Dreamliner',
+    runwaySub: 'Tam kalkış ve tur uçuşu',
+    fleetBadges: { b737: 'YOLCU UÇAĞI', a320: 'FLY-BY-WIRE YOLCU', b787: 'GENİŞ GÖVDE JET' },
+    fleetDescs: {
+      b737: 'Dünyanın en yaygın çift motorlu yolcu jeti. Dengeli kanat hakimiyeti ve klasik palye hissiyle tereyağı gibi (-50 FPM altı) inişler için ideal.',
+      a320: 'Modern kıvrımlı kanat uçları (sharklet) ve sessiz LEAP-1A motorlarıyla yan rüzgârda üstün denge sunan yolcu uçağı.',
+      b787: 'Karbon kompozit gövdeli dev uzun menzil uçağı. Ağır kütlesiyle piste yumuşak teker koymak gerçek kaptanlık ister.'
+    },
     callsignPlaceholder: 'PİLOT ADIN (ÖR: KARTAL)',
     stallWarn: '⚠️ STALL — GAZ VER!',
     crashReasons: {
@@ -2664,17 +2688,28 @@ function syncLobbyUI() {
   ['sunset', 'day', 'night', 'storm'].forEach(w => document.getElementById('btnW_' + w)?.classList.toggle('active', state.weather === w));
   ['approach', 'runway', 'free'].forEach(md => document.getElementById('btnStart_' + md)?.classList.toggle('active', state.startMode === md));
 
+  const dict = I18N[state.lang];
   document.getElementById('lobbyRegionSubtitle').textContent = ap.subtitle;
   document.getElementById('txtFinalSub').textContent = ap.finalSub;
-  document.getElementById('specBadge').textContent = fl.badge;
+  const rwySubEl = document.getElementById('txtRunwaySub');
+  if (rwySubEl && dict.runwaySub) rwySubEl.textContent = dict.runwaySub;
+  document.getElementById('specBadge').textContent = (dict.fleetBadges && dict.fleetBadges[state.aircraft]) || fl.badge;
   document.getElementById('specTitle').textContent = fl.name;
-  document.getElementById('specDesc').textContent = fl.desc;
+  document.getElementById('specDesc').textContent = (dict.fleetDescs && dict.fleetDescs[state.aircraft]) || fl.desc;
   document.getElementById('specCruiseVal').textContent = fl.cruise;
   document.getElementById('specMachVal').textContent = fl.mach;
   document.getElementById('specAppVal').textContent = fl.vref;
   document.getElementById('specEngVal').textContent = fl.engines;
   document.getElementById('specThrustVal').textContent = fl.thrust;
   document.getElementById('txtFlyBtnSub').textContent = `${fl.shortName} • ${ap.code} ${ap.rwyName}`;
+
+  // Switch cinematic lobby twilight backdrop dynamically per region (Istanbul Bosphorus vs San Francisco Golden Gate!)
+  const bgEl = document.getElementById('lobbyBackdropImg');
+  if (bgEl) {
+    bgEl.style.backgroundImage = state.map === 'istanbul'
+      ? "url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1920&q=85')"
+      : "url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1920&q=85')";
+  }
 }
 
 function toggleGear() { state.gearDown = !state.gearDown; playHydraulicServo(); updateSystemsUI(); }
@@ -2755,6 +2790,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
   const cIn = document.getElementById('inputCallsign');
   if (cIn) cIn.placeholder = dict.callsignPlaceholder;
+  syncLobbyUI();
   updateSystemsUI();
   updateInteractiveTutorial();
 }
