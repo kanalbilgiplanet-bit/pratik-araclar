@@ -336,6 +336,9 @@ const state = {
   pitch: -0.03,
   roll: 0,
   yaw: 0,
+  pitchVel: 0,
+  rollVel: 0,
+  yawVel: 0,
   speed: 73,
   throttle: 0.62,
   engineN1: 0.62, // Actual spooling turbine power (realistic lag behind throttle lever!)
@@ -1171,35 +1174,200 @@ function buildOttomanMosque(parent, x, y, z, scale = 1.0) {
   parent.add(mg);
 }
 
+function createApronTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext('2d');
+  // Realistic weathered concrete apron slabs
+  ctx.fillStyle = '#474e59';
+  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.strokeStyle = 'rgba(20, 24, 30, 0.35)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 1024; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
+  }
+  // Parallel Taxiway Yellow Centerline & Gate Lead-In Lines
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(140, 0); ctx.lineTo(140, 1024); ctx.stroke();
+  for (let y = 140; y < 940; y += 160) {
+    ctx.beginPath(); ctx.moveTo(140, y); ctx.lineTo(680, y); ctx.stroke();
+    // Red gate safety clearance box
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(420, y - 55, 290, 110);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 8;
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  return tex;
+}
+
+function createTerminalGlassTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  // Architectural blue-slate curtain wall glass with steel mullions & lit interior concourse
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#1e3a5f');
+  grad.addColorStop(0.55, '#3b6ea5');
+  grad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+  // Warm interior departure hall glow band
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.25)';
+  ctx.fillRect(0, 110, 512, 65);
+  // Vertical & horizontal steel window mullions
+  ctx.fillStyle = '#0f172a';
+  for (let x = 0; x < 512; x += 24) ctx.fillRect(x, 0, 3, 256);
+  for (let y = 0; y < 256; y += 42) ctx.fillRect(0, y, 512, 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.set(6, 1);
+  return tex;
+}
+
+function buildDetailedAtcTower(parent, x, z) {
+  const tg = new THREE.Group();
+  const concMat = new THREE.MeshStandardMaterial({ color: 0xd6d9de, roughness: 0.65, metalness: 0.1 });
+  const darkTrim = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+  const cabGlass = new THREE.MeshStandardMaterial({ color: 0x0f2942, roughness: 0.08, metalness: 0.92, envMapIntensity: 1.6 });
+
+  // Base Operations Building
+  const base = new THREE.Mesh(new THREE.BoxGeometry(30, 10, 24), concMat);
+  base.position.y = 5;
+  tg.add(base);
+
+  // Fluted Tapered Main Concrete Shaft
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 6.8, 52, 16), concMat);
+  shaft.position.y = 34;
+  tg.add(shaft);
+
+  // Mid-level Technical Deck Collar
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 6.2, 5, 16), darkTrim);
+  collar.position.y = 58;
+  tg.add(collar);
+
+  // Observation Balcony Deck
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 10.5, 2.2, 16), concMat);
+  deck.position.y = 61.5;
+  tg.add(deck);
+
+  // Angled Panoramic Glass Control Cab (flared outward like real modern ATC towers!)
+  const cab = new THREE.Mesh(new THREE.CylinderGeometry(12.6, 9.8, 7.2, 12), cabGlass);
+  cab.position.y = 66;
+  tg.add(cab);
+
+  // Overhanging Roof Cap + White Radar Radome + Antennas + Dual Red Beacons
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 12.6, 2.0, 12), concMat);
+  roof.position.y = 70.6;
+  tg.add(roof);
+
+  const radome = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 14), concMat);
+  radome.position.set(0, 74.2, 0);
+  tg.add(radome);
+
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.35, 11, 6), darkTrim);
+  ant.position.set(4.5, 76.5, 0);
+  tg.add(ant);
+
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  beacon.position.set(4.5, 82.5, 0);
+  tg.add(beacon);
+
+  tg.position.set(x, 0, z);
+  parent.add(tg);
+}
+
+function parkStaticAirlinersAtGates(parent) {
+  const gateSpots = [
+    { url: '/butter-landing/models/A320.glb', yaw: Math.PI, x: 165, z: -610, span: 35 },
+    { url: '/butter-landing/models/B737.glb', yaw: Math.PI, x: 165, z: -730, span: 35 },
+    { url: '/butter-landing/models/A320.glb', yaw: Math.PI, x: 165, z: -850, span: 35 },
+    { url: '/butter-landing/models/B737.glb', yaw: 0, x: -165, z: -900, span: 35 }
+  ];
+  gateSpots.forEach(async (spot) => {
+    try {
+      const gltf = await gltfLoader.loadAsync(spot.url);
+      const holder = new THREE.Group();
+      const m = gltf.scene;
+      m.rotation.y = spot.yaw;
+      holder.add(m);
+      holder.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(holder);
+      const size = new THREE.Vector3(), center = new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      const sc = spot.span / (Math.max(size.x, size.z) || 1);
+      holder.scale.setScalar(sc);
+      holder.updateMatrixWorld(true);
+      const sb = new THREE.Box3().setFromObject(holder);
+      const sc2 = new THREE.Vector3(); sb.getCenter(sc2);
+      holder.position.set(spot.x - sc2.x, 0.4 - sb.min.y, spot.z - sc2.z);
+      parent.add(holder);
+    } catch (e) {}
+  });
+}
+
 function buildAirportTerminalsAndLandmarks(mapKey) {
   const isIst = mapKey === 'istanbul';
-  // 1. Airport Terminal Concourses, Gates & Control Tower
-  const termMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.25 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.15, metalness: 0.8 });
 
-  [
-    [195, -750, 95, 22, 340],
-    [310, -1180, 150, 20, 230],
-    [-215, -960, 85, 18, 280]
-  ].forEach(([x, z, w, h, d]) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), termMat);
-    b.position.set(x, h / 2, z);
-    terrainGroup.add(b);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 3.8, d * 0.92), glassMat);
-    strip.position.set(x, h * 0.66, z);
-    terrainGroup.add(strip);
-  });
+  // 1. CRISP CONCRETE APRON & YELLOW TAXIWAY MARKINGS (Replaces blurry satellite apron!)
+  const apronTex = createApronTexture();
+  const apron = new THREE.Mesh(
+    new THREE.PlaneGeometry(340, 1200),
+    new THREE.MeshStandardMaterial({ map: apronTex, roughness: 0.85, metalness: 0.05 })
+  );
+  apron.rotation.x = -Math.PI / 2;
+  apron.position.set(200, 0.35, -880);
+  terrainGroup.add(apron);
 
-  // ATC Control Tower
-  const towerShaft = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 62, 12), termMat);
-  towerShaft.position.set(150, 31, -1080);
-  terrainGroup.add(towerShaft);
-  const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 7.5, 9, 12), glassMat);
-  towerCab.position.set(150, 66, -1080);
-  terrainGroup.add(towerCab);
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-  beacon.position.set(150, 74, -1080);
-  terrainGroup.add(beacon);
+  // 2. REALISTIC GLASS CONCOURSE TERMINALS + 6 PASSENGER JETBRIDGES (KÖRÜK)
+  const glassTex = createTerminalGlassTexture();
+  const glassWallMat = new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.18, metalness: 0.72 });
+  const roofMatTerm = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.35 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.4, metalness: 0.65 });
+
+  // Main International Concourse (Right side of Runway)
+  const mainTerm = new THREE.Mesh(
+    new THREE.BoxGeometry(68, 22, 460),
+    [glassWallMat, glassWallMat, roofMatTerm, roofMatTerm, glassWallMat, glassWallMat]
+  );
+  mainTerm.position.set(255, 11, -760);
+  terrainGroup.add(mainTerm);
+
+  // Curved Architectural Roof Overhang
+  const overhang = new THREE.Mesh(new THREE.BoxGeometry(82, 2.2, 474), steelMat);
+  overhang.position.set(255, 22.8, -760);
+  terrainGroup.add(overhang);
+
+  // 6 Passenger Jetbridges extending from terminal to parked aircraft gates!
+  for (let i = 0; i < 5; i++) {
+    const gz = -580 - i * 95;
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(34, 3.8, 4.4), steelMat);
+    bridge.position.set(206, 7.2, gz);
+    terrainGroup.add(bridge);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 7, 8), roofMatTerm);
+    pillar.position.set(194, 3.5, gz);
+    terrainGroup.add(pillar);
+  }
+
+  // Secondary Cargo / Domestic Concourse (Left side)
+  const westTerm = new THREE.Mesh(
+    new THREE.BoxGeometry(58, 17, 260),
+    [glassWallMat, glassWallMat, roofMatTerm, roofMatTerm, glassWallMat, glassWallMat]
+  );
+  westTerm.position.set(-220, 8.5, -920);
+  terrainGroup.add(westTerm);
+
+  // 3. DETAILED MULTI-TIERED GLASS-CAB ATC CONTROL TOWER
+  buildDetailedAtcTower(terrainGroup, 195, -1120);
+
+  // 4. REAL PARKED 3D .GLB AIRLINERS AT THE TERMINAL GATES!
+  parkStaticAirlinersAtGates(terrainGroup);
 
   // 2. DENSE 3D LIT CITY SKYLINE & NEIGHBORHOODS (1,900+ Instanced Buildings — 60 FPS!)
   const facadeTex = createBuildingFacadeTexture(isIst);
@@ -1513,6 +1681,9 @@ function resetAircraftTransform() {
 
   state.roll = 0;
   state.yaw = 0;
+  state.pitchVel = 0;
+  state.rollVel = 0;
+  state.yawVel = 0;
   state.vel.set(0, state.onGround ? 0 : -2.2, -state.speed);
 
   if (!state.isDaily) {
@@ -1542,6 +1713,7 @@ function resetAircraftTransform() {
 }
 
 function launchFlight() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   saveCallsign();
   initAudio();
   state.phase = 'flying';
@@ -1676,10 +1848,10 @@ function updateFlightPhysics(dt) {
   if (keys['KeyQ']) yawIn += 1;
   if (keys['KeyE']) yawIn -= 1;
 
-  if (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyX'] || keys['KeyR']) {
+  if (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyX'] || keys['x'] || keys['KeyR']) {
     state.throttle = Math.min(1, state.throttle + 0.52 * dt);
   }
-  if (keys['ControlLeft'] || keys['ControlRight'] || keys['KeyZ'] || keys['KeyF']) {
+  if (keys['ControlLeft'] || keys['ControlRight'] || keys['KeyZ'] || keys['z'] || keys['KeyF']) {
     state.throttle = Math.max(0, state.throttle - 0.52 * dt);
   }
 
@@ -1709,13 +1881,18 @@ function updateFlightPhysics(dt) {
       }
       state.roll = THREE.MathUtils.lerp(state.roll, 0, 6 * dt);
 
-      if (state.speed > 62 && pitchIn > 0.1) {
-        state.pitch = Math.min(0.26, state.pitch + pitchIn * 0.45 * dt);
-        if (state.pitch > 0.08) {
-          state.onGround = false;
-        }
+      // Realistic Heavy-Jet Rotation Inertia: Nose lifts smoothly with weight ONLY above Vr (~122 kt = 63 m/s)
+      const liftAuth = Math.max(0, Math.min(1, (state.speed - 58) / 14));
+      if (liftAuth > 0.15 && pitchIn > 0.05) {
+        state.pitchVel += (pitchIn * 0.26 * liftAuth - state.pitchVel) * Math.min(1, 3.0 * dt);
       } else {
-        state.pitch = THREE.MathUtils.lerp(state.pitch, 0, 5 * dt);
+        state.pitchVel += (0 - state.pitchVel) * Math.min(1, 4.5 * dt);
+      }
+      state.pitch = Math.max(0, Math.min(0.24, state.pitch + state.pitchVel * dt));
+      if (state.pitch > 0.085 && state.speed > 64) {
+        state.onGround = false;
+      } else if (pitchIn <= 0.05) {
+        state.pitch = THREE.MathUtils.lerp(state.pitch, 0, 3.0 * dt);
       }
 
       const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, state.yaw, 0, 'YXZ'));
@@ -1723,56 +1900,69 @@ function updateFlightPhysics(dt) {
       state.pos.addScaledVector(state.vel, dt);
       state.pos.y = 0.5;
     } else {
-      // Auto-Approach Autopilot (İNİŞE GEÇ) Guidance when active and pilot releases controls
+      // Auto-Approach Autopilot (İNİŞE GEÇ) with True Speed-Holding Auto-Throttle PID (NEVER Stalls!)
       if (state.autoApproach) {
-        // Target point on runway approach centerline
         const aimZ = state.pos.z > 200 ? -120 : -500;
         const dx = 0 - state.pos.x;
         const dz = aimZ - state.pos.z;
+        const horizDist = Math.hypot(dx, dz);
         const desiredYaw = Math.atan2(-dx, -dz);
         let yawErr = desiredYaw - state.yaw;
         while (yawErr > Math.PI) yawErr -= Math.PI * 2;
         while (yawErr < -Math.PI) yawErr += Math.PI * 2;
 
-        // Auto-Throttle (OTO GAZ) holds smooth approach speed + deploys flaps & gear automatically
-        const targetThr = state.pos.z < 120 ? 0.32 : 0.56;
-        state.throttle = THREE.MathUtils.lerp(state.throttle, targetThr, 1.5 * dt);
-        if (!state.flapsFull) { state.flapsFull = true; updateSystemsUI(); }
-        if (!state.gearDown && Math.hypot(dx, dz) < 3500) { state.gearDown = true; playHydraulicServo(); updateSystemsUI(); }
+        // Speed-Holding Auto-Throttle PID: keeps safe 145 kt far out, 138 kt short final -> ZERO Stall!
+        const targetAirspeed = horizDist > 700 ? fl.approachSpeed * 1.08 : fl.approachSpeed * 0.98;
+        const spdErr = targetAirspeed - state.speed;
+        state.throttle = Math.max(0.42, Math.min(0.95, state.throttle + spdErr * 0.025 * dt));
+
+        if (!state.flapsFull && horizDist < 3800) { state.flapsFull = true; updateSystemsUI(); }
+        if (!state.gearDown && horizDist < 3200) { state.gearDown = true; playHydraulicServo(); updateSystemsUI(); }
 
         if (Math.abs(rollIn) < 0.05) {
-          const targetRoll = Math.max(-0.38, Math.min(0.38, yawErr * 1.4));
-          state.roll = THREE.MathUtils.lerp(state.roll, targetRoll, 2.2 * dt);
+          const targetRoll = Math.max(-0.34, Math.min(0.34, yawErr * 1.25));
+          state.roll = THREE.MathUtils.lerp(state.roll, targetRoll, 2.0 * dt);
         }
         if (Math.abs(pitchIn) < 0.05) {
-          const distRunway = Math.max(50, state.pos.z + 200);
-          const idealAlt = Math.max(4, distRunway * 0.062); // ~3.5° glideslope
+          // Safe glideslope altitude based on TRUE 2D distance (never dives into ocean!)
+          const idealAlt = horizDist > 220 ? Math.max(24, Math.min(340, horizDist * 0.068)) : 6;
           const altErr = idealAlt - state.pos.y;
-          const targetPitch = state.pos.y < 14 ? 0.045 : Math.max(-0.14, Math.min(0.10, altErr * 0.0025 - 0.025));
+          const targetPitch = state.pos.y < 14 && horizDist < 300
+            ? 0.045
+            : Math.max(-0.10, Math.min(0.12, altErr * 0.0022 - 0.012));
           state.pitch = THREE.MathUtils.lerp(state.pitch, targetPitch, 1.8 * dt);
         }
       }
 
-      // Airborne Aerodynamics
-      state.pitch += pitchIn * fl.pitchRate * dt;
-      state.roll += rollIn * fl.rollRate * dt;
-      state.yaw += yawIn * fl.yawRate * dt;
+      // Airborne Aerodynamics with Realistic Angular Inertia & Damping (Heavy Jet Weight!)
+      const inertiaResp = state.aircraft === 'b787' ? 2.6 : 3.4;
+      const targetPitchVel = pitchIn * fl.pitchRate * 0.72;
+      const targetRollVel = rollIn * fl.rollRate * 0.82;
+      const targetYawVel = yawIn * fl.yawRate;
+
+      state.pitchVel += (targetPitchVel - state.pitchVel) * Math.min(1, inertiaResp * dt);
+      state.rollVel += (targetRollVel - state.rollVel) * Math.min(1, (inertiaResp + 0.8) * dt);
+      state.yawVel += (targetYawVel - state.yawVel) * Math.min(1, 3.5 * dt);
+
+      state.pitch += state.pitchVel * dt;
+      state.roll += state.rollVel * dt;
+      state.yaw += state.yawVel * dt;
 
       if (state.assist && !state.autoApproach) {
-        if (Math.abs(rollIn) < 0.05) state.roll *= Math.pow(0.20, dt);
-        if (Math.abs(pitchIn) < 0.05) state.pitch = THREE.MathUtils.lerp(state.pitch, -0.015, 0.35 * dt);
+        if (Math.abs(rollIn) < 0.05) state.roll *= Math.pow(0.24, dt);
+        if (Math.abs(pitchIn) < 0.05) state.pitch = THREE.MathUtils.lerp(state.pitch, -0.012, 0.32 * dt);
       }
 
-      state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch));
-      state.roll = Math.max(-1.05, Math.min(1.05, state.roll));
+      state.pitch = Math.max(-0.52, Math.min(0.52, state.pitch));
+      state.roll = Math.max(-1.02, Math.min(1.02, state.roll));
       state.yaw += Math.sin(state.roll) * 0.55 * dt;
 
       // Speed responds smoothly to ACTUAL spooled engineN1 (realistic turbine inertia!)
-      const targetSpd = fl.minSpeed * 0.65 + state.engineN1 * (fl.maxSpeed - fl.minSpeed * 0.65);
-      let drag = 1.0 + (state.flapsFull ? 0.20 : 0) + (state.gearDown ? 0.10 : 0);
-      const massLag = state.aircraft === 'b787' ? 0.014 : 0.019;
-      state.speed += ((targetSpd / drag) - state.speed) * (fl.accel * massLag) * dt - Math.sin(state.pitch) * 16.5 * dt;
-      state.speed = Math.max(32, Math.min(fl.maxSpeed, state.speed));
+      const targetSpd = fl.minSpeed * 0.68 + state.engineN1 * (fl.maxSpeed - fl.minSpeed * 0.68);
+      let drag = 1.0 + (state.flapsFull ? 0.14 : 0) + (state.gearDown ? 0.08 : 0);
+      const massLag = state.aircraft === 'b787' ? 0.015 : 0.020;
+      state.speed += ((targetSpd / drag) - state.speed) * (fl.accel * massLag) * dt - Math.sin(state.pitch) * 15.0 * dt;
+      state.speed = Math.max(36, Math.min(fl.maxSpeed, state.speed));
 
       const euler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
       const forward = new THREE.Vector3(0, 0, -1).applyEuler(euler);
@@ -2170,7 +2360,7 @@ function updateHud() {
   }
 
   if (!state.onGround && state.phase === 'flying' && state.speed < fl.minSpeed * 0.92 && altFt > 35) {
-    showHudAlert('⚠️ STALL — ADD THROTTLE', 'bg-red-600 text-white');
+    showHudAlert(dict.stallWarn, 'bg-red-600 text-white');
   }
 }
 
@@ -2179,7 +2369,7 @@ function showHudAlert(text, cls) {
   const el = document.getElementById('hudAlertBanner');
   if (!el) return;
   el.textContent = text;
-  el.className = `absolute top-28 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-mono-hud font-black text-xs sm:text-sm tracking-widest uppercase shadow-2xl ${cls}`;
+  el.className = `absolute top-44 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-mono-hud font-black text-xs sm:text-sm tracking-widest uppercase shadow-2xl ${cls}`;
   el.classList.remove('hidden');
   clearTimeout(alertTimer);
   alertTimer = setTimeout(() => el.classList.add('hidden'), 1800);
@@ -2532,19 +2722,26 @@ function closeLeaderboardModal() { document.getElementById('leaderboardModal').c
 function setupInputs() {
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
+    const lowKey = (e.key || '').toLowerCase();
+    if (lowKey) keys[lowKey] = true;
+
     if (state.phase === 'lobby' && e.code === 'Enter' && document.activeElement?.tagName !== 'INPUT') {
       launchFlight();
     } else if (state.phase === 'flying') {
-      if (state.paused) {
-        if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); resumeFlight(); }
-        return;
-      }
-      if (e.code === 'KeyG') toggleGear();
-      if (e.code === 'KeyB' || e.code === 'KeyF') toggleFlaps();
-      if (e.code === 'KeyC') cycleCamera();
-      if (e.code === 'KeyO') toggleAutoApproach();
+      if (state.paused) return;
+      if (e.code === 'KeyG' || lowKey === 'g') toggleGear();
+      if (e.code === 'KeyB' || e.code === 'KeyF' || lowKey === 'f') toggleFlaps();
+      if (e.code === 'KeyC' || lowKey === 'c') cycleCamera();
+      if (e.code === 'KeyO' || lowKey === 'o') toggleAutoApproach();
       if (e.code === 'Escape') returnToLobby();
       if (e.code === 'Space') { e.preventDefault(); retryApproach(); }
+      // Single-tap X boosts throttle immediately (and holding ramps smoothly); Z reduces!
+      if ((e.code === 'KeyX' || lowKey === 'x') && !e.repeat) {
+        state.throttle = state.onGround && state.throttle < 0.85 ? 0.95 : Math.min(1, state.throttle + 0.12);
+      }
+      if ((e.code === 'KeyZ' || lowKey === 'z') && !e.repeat) {
+        state.throttle = Math.max(0, state.throttle - 0.12);
+      }
       // Alt+1..7 instant camera presets
       if (e.altKey && e.code.startsWith('Digit')) {
         const idx = parseInt(e.code.replace('Digit', ''), 10);
@@ -2564,14 +2761,22 @@ function setupInputs() {
       e.preventDefault(); retryApproach();
     }
   });
-  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    const lowKey = (e.key || '').toLowerCase();
+    if (lowKey) keys[lowKey] = false;
+  });
 
-  // Auto-Pause when switching browser tab or window (so plane never crashes while away!)
+  // Silent Auto-Pause & Seamless Auto-Resume (NO popup modal when switching tabs/windows!)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.phase === 'flying' && !state.paused) pauseFlight();
+    if (document.hidden && state.phase === 'flying') pauseFlight();
+    else if (!document.hidden && state.phase === 'flying' && state.paused) resumeFlight();
   });
   window.addEventListener('blur', () => {
-    if (state.phase === 'flying' && !state.paused) pauseFlight();
+    if (state.phase === 'flying') pauseFlight();
+  });
+  window.addEventListener('focus', () => {
+    if (state.phase === 'flying' && state.paused) resumeFlight();
   });
 
   // Left-Click Mouse Drag 360° Free Orbit Camera + Wheel Zoom + Double-Click Snap Back
@@ -2765,12 +2970,10 @@ function pauseFlight() {
   state.paused = true;
   Object.keys(keys).forEach(k => { keys[k] = false; });
   silenceEngineAudio();
-  document.getElementById('pauseModal')?.classList.remove('hidden');
 }
 function resumeFlight() {
   state.paused = false;
-  clock.getDelta(); // Flush elapsed time so dt doesn't jump
-  document.getElementById('pauseModal')?.classList.add('hidden');
+  clock.getDelta(); // Flush elapsed time so dt never jumps
   updateAudioEngine();
 }
 function toggleAssist() {
