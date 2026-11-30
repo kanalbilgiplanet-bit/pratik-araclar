@@ -260,24 +260,24 @@ const FLEET = {
 
 const AIRPORTS = {
   istanbul: {
-    name: 'İstanbul Boğazı / Atatürk',
-    code: 'ISL', rwyName: '05', emoji: '🕌',
-    finalSub: 'ISL Pist 05 • Marmara Yaklaşması',
-    // Exact Atatürk Runway 05 Threshold coordinates!
-    lat: 40.9693, lon: 28.8030, headingDeg: 54,
+    name: 'İstanbul Atatürk / Boğaz',
+    code: 'ISL', rwyName: '35L', emoji: '🕌',
+    finalSub: 'ISL Pist 35L • Marmara Yaklaşması',
+    // Exact Atatürk Runway 35L South Threshold (intact 3000m black asphalt runway!)
+    lat: 40.9633, lon: 28.8196, headingDeg: 354.4,
     // Exact Bosphorus Maiden's Tower -> 15 Temmuz Bridge scenic tour!
     cityLat: 41.0155, cityLon: 29.0005, cityHeadingDeg: 22,
-    runwayLength: 2600, runwayWidth: 64, baseWind: 10
+    runwayLength: 2950, runwayWidth: 60, baseWind: 10
   },
   sf: {
     name: 'San Francisco Intl',
     code: 'SFO', rwyName: '28L', emoji: '🌉',
     finalSub: 'SFO RWY 28L • 1.8 km Final',
     // Exact SFO Runway 28L Threshold coordinates!
-    lat: 37.6135, lon: -122.3571, headingDeg: 297,
+    lat: 37.6117, lon: -122.3579, headingDeg: 299.4,
     // Exact Downtown SF Embarcadero -> Golden Gate Bridge tour!
     cityLat: 37.7820, cityLon: -122.3880, cityHeadingDeg: 318,
-    runwayLength: 2700, runwayWidth: 64, baseWind: 12
+    runwayLength: 3200, runwayWidth: 64, baseWind: 12
   }
 };
 
@@ -425,9 +425,73 @@ function setLoadingProgress(pct, text) {
   if (txt) txt.textContent = text;
 }
 
+// Build crisp razor-sharp MapLibre GeoJSON vector runways aligned 1:1 with real satellite runways!
+function buildRunwayGeoJSON() {
+  const asphaltFeatures = [];
+  const markingFeatures = [];
+
+  Object.values(AIRPORTS).forEach(ap => {
+    const hRad = THREE.MathUtils.degToRad(ap.headingDeg);
+    const pt = (rightM, fwdM) => {
+      const northM = fwdM * Math.cos(hRad) - rightM * Math.sin(hRad);
+      const eastM = fwdM * Math.sin(hRad) + rightM * Math.cos(hRad);
+      const dLat = northM / 111320;
+      const dLon = eastM / (111320 * Math.cos(THREE.MathUtils.degToRad(ap.lat)));
+      return [ap.lon + dLon, ap.lat + dLat];
+    };
+    const hw = ap.runwayWidth / 2;
+    const len = ap.runwayLength;
+
+    // 1. Crisp Asphalt Polygon
+    asphaltFeatures.push({
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[pt(-hw, -25), pt(hw, -25), pt(hw, len), pt(-hw, len), pt(-hw, -25)]]
+      }
+    });
+
+    // 2. White Side Edge Stripes
+    markingFeatures.push(
+      { type: 'Feature', geometry: { type: 'LineString', coordinates: [pt(-hw + 2.2, 0), pt(-hw + 2.2, len)] } },
+      { type: 'Feature', geometry: { type: 'LineString', coordinates: [pt(hw - 2.2, 0), pt(hw - 2.2, len)] } }
+    );
+
+    // 3. Piano-Key Threshold Bars (both ends)
+    [-20, -14, -8, 8, 14, 20].forEach(rx => {
+      markingFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: [pt(rx, 10), pt(rx, 46)] }
+      });
+    });
+
+    // 4. Touchdown Aiming Blocks (300m down runway)
+    [-12, 12].forEach(rx => {
+      markingFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: [pt(rx, 280), pt(rx, 340)] }
+      });
+    });
+
+    // 5. Crisp Dashed Centerline
+    for (let z = 65; z < len - 60; z += 56) {
+      markingFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: [pt(0, z), pt(0, z + 30)] }
+      });
+    }
+  });
+
+  return {
+    asphalt: { type: 'FeatureCollection', features: asphaltFeatures },
+    markings: { type: 'FeatureCollection', features: markingFeatures }
+  };
+}
+
 // Initialize MapLibre GL JS with Esri World Imagery + AWS Terrarium DEM + Real OpenFreeMap OSM Buildings!
 function initMapLibreRealWorld() {
   const ap = AIRPORTS[state.map];
+  const rwyGeo = buildRunwayGeoJSON();
   map = new maplibregl.Map({
     container: 'mapContainer',
     interactive: false, // Flight physics + mouse orbit drive FreeCamera!
@@ -456,7 +520,9 @@ function initMapLibreRealWorld() {
         openmaptiles: {
           type: 'vector',
           url: 'https://tiles.openfreemap.org/planet'
-        }
+        },
+        runwayAsphalt: { type: 'geojson', data: rwyGeo.asphalt },
+        runwayMarkings: { type: 'geojson', data: rwyGeo.markings }
       },
       layers: [
         {
@@ -474,6 +540,23 @@ function initMapLibreRealWorld() {
           paint: {
             'fill-color': '#18446b',
             'fill-opacity': 0.48
+          }
+        },
+        // Razor-Sharp Vector Runway Asphalt & Markings aligned 1:1 with real satellite runways!
+        {
+          id: 'runway-asphalt-layer',
+          type: 'fill',
+          source: 'runwayAsphalt',
+          paint: { 'fill-color': '#1e242b', 'fill-opacity': 0.94 }
+        },
+        {
+          id: 'runway-markings-layer',
+          type: 'line',
+          source: 'runwayMarkings',
+          paint: {
+            'line-color': '#f8fafc',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1.2, 18, 3.2, 20, 6.5],
+            'line-opacity': 0.92
           }
         },
         // REAL OpenStreetMap 3D Buildings (Exact Istanbul Bosphorus, Historic Peninsula, Levent, SF Downtown!)
@@ -761,8 +844,8 @@ function resetAircraftTransform() {
   state.paused = false;
   state.atcClimbSent = false;
   state.camOrbitYaw = 0;
-  state.camOrbitPitch = 0.14;
-  state.camZoom = 44;
+  state.camOrbitPitch = 0.12;
+  state.camZoom = 52;
 
   // Update Live Minimap Satellite Tile
   const z = 13, n = Math.pow(2, z);
@@ -1044,13 +1127,18 @@ function syncCameras(dt) {
 
   const euler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
   const dist = state.camZoom;
+  const altM = Math.max(0, state.pos.y - 2);
 
   let camOffsetLocal = new THREE.Vector3(0, 11, dist);
   let showPlane = true;
   let mapBearing = (state.anchorHeadingDeg - THREE.MathUtils.radToDeg(state.yaw) + 360) % 360;
-  let mapPitch = 76;
-  let mapZoom = Math.max(11.5, Math.min(18.2, 18.4 - Math.log2(Math.max(16, state.pos.y * 1.05 + 14))));
-  let aheadMeters = Math.max(60, state.pos.y * 1.35);
+  // Exact Web Mercator altitude-to-zoom mapping:
+  // On runway (altM = 0): zoom ~20.2 (camera ~55m behind plane on real asphalt!)
+  // Final approach (altM = 110m): zoom ~16.9
+  // Bosphorus / City tour (altM = 240m): zoom ~15.8
+  let mapZoom = Math.max(12.2, Math.min(20.4, 20.25 - Math.log2(1 + altM / 11)));
+  let mapPitch = Math.max(58, Math.min(84, 82.5 - Math.min(9, altM * 0.03)));
+  let aheadMeters = 14 + altM * 1.45;
 
   if (state.camMode === 0) {
     // 0: Follow + 360° Left-Click Mouse Orbit!
@@ -1058,37 +1146,38 @@ function syncCameras(dt) {
     const cp = state.pitch * 0.25 + state.camOrbitPitch;
     camOffsetLocal.set(Math.sin(cy) * Math.cos(cp) * dist, Math.sin(cp) * dist + 5, Math.cos(cy) * Math.cos(cp) * dist);
     mapBearing = (state.anchorHeadingDeg - THREE.MathUtils.radToDeg(cy) + 360) % 360;
-    mapPitch = Math.max(12, Math.min(83, 81 - THREE.MathUtils.radToDeg(state.camOrbitPitch) * 0.85 + THREE.MathUtils.radToDeg(state.pitch) * 0.55));
+    const basePitch = 82.5 - Math.min(8, altM * 0.025);
+    mapPitch = Math.max(12, Math.min(84, basePitch - THREE.MathUtils.radToDeg(state.camOrbitPitch) * 0.85 + THREE.MathUtils.radToDeg(state.pitch) * 0.6));
   } else if (state.camMode === 1) {
     // 1: Cockpit View
     showPlane = false;
-    mapPitch = Math.max(20, Math.min(84, 80 + THREE.MathUtils.radToDeg(state.pitch)));
-    aheadMeters = Math.max(110, state.pos.y * 1.8);
+    mapPitch = Math.max(20, Math.min(84, 82 + THREE.MathUtils.radToDeg(state.pitch)));
+    aheadMeters = 28 + altM * 1.85;
   } else if (state.camMode === 2) {
     // 2: Wing Window View
     camOffsetLocal = new THREE.Vector3(-22, 4.5, 8).applyEuler(euler);
-    mapPitch = 74;
+    mapPitch = 78;
   } else if (state.camMode === 3) {
     // 3: Tower View
     camOffsetLocal.set(90, 28, -45);
-    mapPitch = 70;
+    mapPitch = 72;
   } else if (state.camMode === 4) {
     // 4: Auto Cinematic 360° Orbit
     const a = clock.elapsedTime * 0.35;
-    camOffsetLocal.set(Math.sin(a) * 48, 14, Math.cos(a) * 48);
+    camOffsetLocal.set(Math.sin(a) * 52, 14, Math.cos(a) * 52);
     mapBearing = (state.anchorHeadingDeg - THREE.MathUtils.radToDeg(state.yaw + a) + 360) % 360;
-    mapPitch = 72;
+    mapPitch = 74;
   } else if (state.camMode === 5) {
     // 5: Flyby
     camOffsetLocal = new THREE.Vector3(24, 6, -48).applyEuler(euler);
     mapBearing = (mapBearing + 180) % 360;
-    mapPitch = 74;
+    mapPitch = 78;
   } else {
     // 6: Top-Down Satellite Overview
     camOffsetLocal.set(0, 140, 12);
     mapPitch = 0;
     aheadMeters = 0;
-    mapZoom = Math.max(11.5, Math.min(16.5, mapZoom - 1.2));
+    mapZoom = Math.max(11.5, Math.min(17.5, mapZoom - 1.8));
   }
 
   // 1. Update Real-World MapLibre Camera cleanly (Zero errors, smooth 60 FPS!)
