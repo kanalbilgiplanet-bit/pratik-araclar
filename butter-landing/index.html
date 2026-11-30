@@ -1,793 +1,532 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Butter Landing — Photorealistic Browser Flight & Crosswind Landing Simulator</title>
-  <meta name="description" content="Play Butter Landing free in your browser! Real satellite terrain, real OpenStreetMap city buildings, Boeing 737, Airbus A320 & B787 Dreamliner over Istanbul Bosphorus & San Francisco Bay.">
-  <meta name="keywords" content="butter landing game, butter landing 3d, photorealistic browser flight simulator, free 3d flight simulator, boeing 737 browser simulator, san francisco sfo landing game, istanbul flight simulator, crosswind landing simulator, online plane landing game">
-  <link rel="canonical" href="https://pratikbase.com/butter-landing/">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#060913">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Butter Landing — Photorealistic Browser Flight &amp; Landing Simulator</title>
+  <meta name="description" content="Fly Boeing 737, Airbus A320neo &amp; Boeing 787 Dreamliner over real Istanbul Bosphorus and San Francisco Bay directly in your browser. Desktop, Android &amp; iOS ready.">
+  <link rel="canonical" href="https://pratikbase.com/butter-landing/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png">
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Butter Landing 3D — PratikBase">
-  <meta property="og:url" content="https://pratikbase.com/butter-landing/">
-  <meta property="og:title" content="Butter Landing 3D 🧈 — Photorealistic Browser Flight & Landing Simulator">
-  <meta property="og:description" content="Real satellite terrain & elevation, Boeing 737 / Airbus A320 / B787 Dreamliner, volumetric clouds, crosswind physics & viral FPM landing scorecard. Zero download.">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&h=630&q=85">
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Butter Landing 3D 🧈 — Photorealistic Browser Flight Simulator">
-  <meta name="twitter:description" content="Fly Boeing 737, A320 & B787 over real satellite San Francisco & Istanbul. Beat -50 FPM for Pure Butter!">
-  <meta name="twitter:image" content="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&h=630&q=85">
-
-  <!-- Schema.org JSON-LD -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "name": "Butter Landing 3D — Photorealistic Browser Flight Simulator",
-        "url": "https://pratikbase.com/butter-landing/",
-        "genre": ["Flight Simulator", "Aviation", "Simulation"],
-        "playMode": "SinglePlayer",
-        "applicationCategory": "GameApplication",
-        "operatingSystem": "All (WebGL2 Browser, iOS, Android, Windows, macOS)",
-        "inLanguage": ["en", "tr"],
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Photorealistic browser-based 3D flight and landing simulator featuring real satellite terrain, elevation DEM, Boeing 737, Airbus A320, B787 Dreamliner, crosswind physics, and Butter Landing FPM grading."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What is a Butter Landing in aviation?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A butter landing is an ultra-smooth aircraft touchdown below 60 feet per minute (FPM) vertical descent rate, so gentle that passengers barely feel the wheels touch the runway."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does Butter Landing 3D use real satellite maps?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes! Butter Landing 3D streams real-world satellite imagery and real elevation terrain meshes (DEM) for San Francisco Bay (SFO) and Istanbul (Atatürk / Bosphorus) directly in your browser."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
-
-  <!-- Tailwind CSS & Icons & Fonts -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-  <!-- MapLibre GL JS (Real World Satellite + Terrarium Elevation + Real OSM Buildings — Zero API Key) -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- MapLibre GL JS (Single-Scene 3D World + Three.js CustomLayer) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
-  <!-- Three.js r162 ES Module Import Map -->
+  <!-- Three.js Import Map -->
   <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+      }
     }
-  }
   </script>
 
   <style>
-    /* Zero scrollbars globally */
-    *, *::before, *::after {
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden !important;
-      background-color: #060913;
-      font-family: 'Inter', sans-serif;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: #070b14; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none; user-select: none; -webkit-user-select: none;
     }
     .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
-    #mapContainer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
-    #gameCanvasWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-    #orbitCatcher { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; }
-    canvas { display: block; width: 100%; height: 100%; }
-    .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
-
-    /* Aviation Glass Panels */
-    .glass-dark {
-      background: rgba(9, 13, 24, 0.74);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-    }
     .hud-glass {
-      background: rgba(7, 11, 20, 0.56);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(9, 14, 26, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(148, 163, 184, 0.22);
     }
-    .fleet-card {
-      background: rgba(12, 17, 30, 0.78);
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    #mapContainer { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100dvh; }
+    #orbitCatcher { position: fixed; inset: 0; z-index: 5; touch-action: none; }
+    .maplibregl-ctrl-attrib { font-size: 9px !important; opacity: 0.45; pointer-events: none; }
+    input[type="range"].vertical-thr {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      appearance: slider-vertical;
+      -webkit-appearance: slider-vertical;
     }
-    .fleet-card:hover {
-      border-color: rgba(251, 146, 60, 0.55);
-      transform: translateY(-2px);
-    }
-    .fleet-card.active {
-      border-color: #fb923c;
-      background: rgba(251, 146, 60, 0.14);
-      box-shadow: 0 0 24px rgba(251, 146, 60, 0.22);
-    }
-    .start-row {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: all 0.15s ease;
-    }
-    .start-row:hover { background: rgba(30, 41, 59, 0.75); border-color: rgba(251, 146, 60, 0.4); }
-    .start-row.active { background: rgba(251, 146, 60, 0.16); border-color: #fb923c; }
-
-    /* Scrolling Tape Mask */
-    .tape-mask {
-      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-    }
-    .compass-mask {
-      mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
-    }
-
-    /* Custom Throttle Range */
-    input[type="range"].throttle-slider {
-      -webkit-appearance: none; appearance: none;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 999px; outline: none;
-    }
-    input[type="range"].throttle-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: linear-gradient(135deg, #fb923c, #f59e0b);
-      border: 2px solid #fff;
-      box-shadow: 0 0 12px rgba(251, 146, 60, 0.8);
-      cursor: pointer;
-    }
-    #joystickZone { touch-action: none; }
   </style>
 </head>
-<body class="text-slate-100">
+<body>
 
-  <!-- Real-World MapLibre GL Stage (Satellite + Real DEM Elevation + Real OSM Buildings) -->
+  <!-- SINGLE 3D SCENE: MapLibre GL JS (Satellite + DEM + OSM 3D + Three.js Aircraft CustomLayer) -->
   <div id="mapContainer"></div>
-  <!-- Transparent Three.js WebGL2 Aircraft Overlay -->
-  <div id="gameCanvasWrap"></div>
-  <!-- Mouse Orbit / Zoom Interaction Layer -->
+
+  <!-- 360° Pointer/Touch Orbit Layer -->
   <div id="orbitCatcher"></div>
 
-  <!-- Loading Veil (Fades out once satellite tiles & GLB aircraft load) -->
-  <div id="loadingVeil" class="fixed inset-0 z-50 bg-[#060913] flex flex-col items-center justify-center gap-3 transition-opacity duration-500">
-    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-300 flex items-center justify-center text-2xl shadow-xl animate-pulse">✈️</div>
-    <div class="font-black text-lg tracking-tight text-white">BUTTER <span class="text-orange-400">LANDING</span></div>
-    <div id="loadingStatus" class="text-xs font-mono-hud text-slate-400">Streaming real-world satellite & city buildings...</div>
-    <div class="w-48 h-1 bg-slate-800 rounded-full overflow-hidden">
-      <div id="loadingBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-300" style="width: 25%"></div>
+  <!-- LOADING VEIL -->
+  <div id="loadingVeil" class="fixed inset-0 z-50 bg-slate-950/95 flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="text-xs font-mono-hud tracking-[0.25em] text-orange-400 uppercase mb-2">PRATIKBASE FLIGHT SIM</div>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-4">Butter Landing</h1>
+    <div class="w-64 max-w-[80vw] h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3">
+      <div id="loadingBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-300" style="width: 15%"></div>
     </div>
+    <p id="loadingStatus" class="text-xs text-slate-400 font-mono-hud text-center">Hazırlanıyor...</p>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- 1. AAA CINEMATIC LOBBY OVERLAY (Responsive Desktop + Mobile Portrait) -->
-  <!-- ========================================================================= -->
-  <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:px-6 sm:py-4 gap-2 overflow-y-auto sm:overflow-hidden pointer-events-none bg-[#060914]">
-    
-    <!-- Clean 100% Opaque Cinematic Backdrop (Zero double-exposure with 3D runway!) -->
-    <div id="lobbyBackdropImg" class="fixed inset-0 bg-cover bg-center opacity-100 transition-all duration-700 pointer-events-none -z-20" style="background-image: url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1920&q=85');"></div>
-    <div class="fixed inset-0 bg-gradient-to-b from-[#060914]/90 via-[#081022]/55 to-[#060914]/95 pointer-events-none -z-10"></div>
-    <div class="fixed inset-0 bg-gradient-to-r from-[#060914]/88 via-[#060914]/25 to-[#060914]/88 pointer-events-none -z-10"></div>
+  <!-- ======================================================================
+       LOBBY OVERLAY (Responsive Desktop + Android/iOS Mobile)
+       ====================================================================== -->
+  <div id="lobbyOverlay" class="fixed inset-0 z-30 flex flex-col justify-between bg-gradient-to-b from-slate-950/80 via-slate-950/45 to-slate-950/90 overflow-y-auto no-scrollbar safe-top safe-bottom px-4 sm:px-7 py-3">
 
-    <!-- Top Header Row -->
-    <div class="w-full flex items-start justify-between gap-2 pointer-events-auto shrink-0">
-      
-      <!-- Brand Identity -->
-      <div>
-        <div class="flex items-center gap-2 text-[10px] font-mono-hud font-bold tracking-[0.22em] text-orange-300 uppercase">
-          <span class="w-4 h-px bg-orange-400"></span>
-          <span data-i18n="eyebrow">PHOTOREALISTIC FLIGHT SIMULATOR</span>
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-none mt-0.5">
-          Butter <span class="text-orange-400">Landing</span>
-        </h1>
-        <div class="text-[10px] sm:text-xs font-mono-hud tracking-[0.16em] text-slate-300/90 uppercase mt-0.5" id="lobbyRegionSubtitle">
-          SAN FRANCISCO BAY • REAL SATELLITE TERRAIN
-        </div>
+    <!-- Top Header -->
+    <div class="flex items-start justify-between gap-3 shrink-0">
+      <div class="min-w-0">
+        <div class="text-[10px] font-mono-hud font-bold tracking-[0.22em] text-orange-400 uppercase" data-i18n="eyebrow">PHOTOREALISTIC FLIGHT SIMULATOR</div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-none mt-1">Butter Landing</h1>
+        <div id="lobbyRegionSub" class="text-[10px] sm:text-xs font-mono-hud text-slate-300 mt-1 truncate">ISTANBUL BOSPHORUS &amp; MARMARA • REAL SATELLITE &amp; OSM</div>
 
-        <!-- Daily Challenge & Leaderboard Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2">
-          <button onclick="startDailyChallenge()" class="glass-dark hover:bg-orange-500/20 border-orange-400/40 rounded-xl px-3 py-1.5 text-left transition flex items-center gap-2">
-            <span class="text-sm">🔥</span>
-            <div>
-              <div class="text-[9px] font-mono-hud text-orange-300 font-bold leading-none" data-i18n="dailyBadge">DAILY CHALLENGE</div>
-              <div class="text-[11px] font-bold text-white leading-tight mt-0.5" id="txtDailyDesc">SFO 28L • B737 • 16kt Wind</div>
-            </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2.5">
+          <button onclick="startDailyChallenge()" class="hud-glass hover:bg-orange-500/20 border-orange-400/40 rounded-full px-3 py-1 text-[11px] font-bold text-orange-200 flex items-center gap-1.5 transition">
+            <span>🔥</span><span data-i18n="dailyBadge">DAILY CHALLENGE</span>
+            <span class="font-mono-hud text-[10px] text-slate-300 hidden sm:inline">• SFO 28L • A320neo</span>
           </button>
-
-          <button onclick="openLeaderboardModal()" class="glass-dark hover:bg-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-trophy"></i>
-            <span data-i18n="leaderboard">Leaderboard</span>
+          <button onclick="openLeaderboard()" class="hud-glass hover:bg-slate-800 rounded-full px-3 py-1 text-[11px] font-bold text-amber-300 flex items-center gap-1.5 transition">
+            <span>🏆</span><span data-i18n="leaderboard">Leaderboard</span>
           </button>
         </div>
       </div>
 
-      <!-- Top Right Utility Strip -->
-      <div class="flex items-center gap-1.5">
-        <button onclick="toggleLanguage()" class="glass-dark hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono-hud font-bold text-orange-300 flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-globe text-[11px]"></i>
-          <span id="txtLangCode">EN</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleLang()" id="btnLangToggle" class="hud-glass hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono-hud font-bold text-white">TR</button>
+        <button onclick="toggleMute()" class="hud-glass hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-slate-200">
+          <i id="muteIcon" class="fa-solid fa-volume-high text-xs"></i>
         </button>
-        <button onclick="toggleMute()" class="glass-dark hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-xs text-slate-200 transition">
-          <i class="fa-solid fa-volume-high" id="iconLobbyMute"></i>
-        </button>
-        <a href="/" class="glass-dark hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-house text-[11px]"></i>
-          <span class="hidden sm:inline">PratikBase</span>
+        <a href="/" class="hud-glass hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 hidden sm:flex items-center gap-1.5">
+          <i class="fa-solid fa-house text-[11px]"></i><span>PratikBase</span>
         </a>
       </div>
     </div>
 
-    <!-- Middle Row: Left Selected Aircraft Spec + Right Airport/Runway Drawer -->
-    <div class="w-full flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 my-auto py-1">
-      
-      <!-- Left: Selected Aircraft Spec Hero -->
-      <div class="max-w-md pointer-events-auto hidden sm:block">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-hud font-bold uppercase tracking-wider bg-orange-500/20 text-orange-300 border border-orange-400/30 mb-1.5" id="specBadge">
-          COMMERCIAL AIRLINER
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none" id="specTitle">Boeing 737-800</h2>
-        <p class="text-xs text-slate-300/90 mt-1.5 leading-relaxed line-clamp-2" id="specDesc">
-          The world's most iconic twin-engine narrowbody jet. Balanced roll authority and classic flare feel for sub-50 FPM butter landings.
-        </p>
+    <!-- Middle Content: Desktop 2-Col / Mobile Stacked -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end my-auto py-3">
 
-        <div class="grid grid-cols-3 gap-2 mt-2.5 glass-dark rounded-xl p-2.5 font-mono-hud">
-          <div>
-            <div class="text-[9px] text-slate-400 uppercase" data-i18n="specCruise">CRUISE</div>
-            <div class="text-sm font-black text-white" id="specCruiseVal">842 km/h</div>
-            <div class="text-[10px] text-slate-400" id="specMachVal">Mach 0.785</div>
+      <!-- Left: Selected Aircraft Specs & Selector -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="hidden sm:block max-w-xl">
+          <span id="lobbyPlaneBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 font-mono-hud text-[10px] font-bold">COMMERCIAL AIRLINER</span>
+          <h2 id="lobbyPlaneName" class="text-3xl font-black text-white mt-1.5">Boeing 737-800</h2>
+          <p id="lobbyPlaneDesc" class="text-xs text-slate-300 leading-relaxed mt-1"></p>
+
+          <div class="hud-glass rounded-2xl p-3 mt-3 grid grid-cols-3 gap-3 max-w-md font-mono-hud">
+            <div>
+              <div class="text-[9px] text-slate-400" data-i18n="specCruise">CRUISE</div>
+              <div id="specCruiseVal" class="text-sm font-black text-white mt-0.5">842 km/h</div>
+              <div id="specCruiseSub" class="text-[10px] text-slate-400">Mach 0.785</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-slate-400" data-i18n="specRange">APPROACH</div>
+              <div id="specVrefVal" class="text-sm font-black text-cyan-300 mt-0.5">142 kt</div>
+              <div id="specVrefSub" class="text-[10px] text-slate-400">Vref Full Flap</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-slate-400" data-i18n="specEngines">ENGINES</div>
+              <div id="specEngVal" class="text-sm font-black text-orange-300 mt-0.5">2 × CFM56</div>
+              <div id="specEngSub" class="text-[10px] text-slate-400">2 × 121 kN</div>
+            </div>
           </div>
-          <div>
-            <div class="text-[9px] text-slate-400 uppercase" data-i18n="specRange">APPROACH</div>
-            <div class="text-sm font-black text-white" id="specAppVal">142 kt</div>
-            <div class="text-[10px] text-slate-400" data-i18n="vrefSub">Vref Full Flap</div>
-          </div>
-          <div>
-            <div class="text-[9px] text-slate-400 uppercase" data-i18n="specEngines">ENGINES</div>
-            <div class="text-sm font-black text-white" id="specEngVal">2 × CFM56</div>
-            <div class="text-[10px] text-slate-400" id="specThrustVal">2 × 121 kN</div>
+        </div>
+
+        <!-- 3 Aircraft Cards (Always visible & tappable on Desktop, Android & iOS!) -->
+        <div>
+          <div class="text-[10px] font-mono-hud font-bold text-slate-400 tracking-wider uppercase mb-1.5" data-i18n="selectAircraft">SELECT AIRCRAFT</div>
+          <div class="grid grid-cols-3 gap-2 max-w-xl">
+            <button onclick="selectAircraft('b737')" data-aircraft="b737" class="text-left p-2.5 rounded-2xl border-2 border-orange-400 bg-slate-900/85">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-mono-hud font-bold text-orange-300">01</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 font-bold hidden sm:inline" data-i18n="tagAirliner">AIRLINER</span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">B737-800</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subB737">Classic narrowbody</div>
+            </button>
+            <button onclick="selectAircraft('a320')" data-aircraft="a320" class="text-left p-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/65">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-mono-hud font-bold text-cyan-300">02</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold hidden sm:inline" data-i18n="tagAirliner">AIRLINER</span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">A320neo</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subA320">Fly-by-wire smooth</div>
+            </button>
+            <button onclick="selectAircraft('b787')" data-aircraft="b787" class="text-left p-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/65">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-mono-hud font-bold text-emerald-300">03</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold hidden sm:inline" data-i18n="tagWidebody">WIDEBODY</span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">B787-9</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subB787">Dreamliner heavy</div>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Right Sidebar: Map Switcher, Start Points, Weather & Launch CTA -->
-      <div class="w-full lg:w-[330px] glass-dark rounded-2xl p-3 flex flex-col gap-2.5 pointer-events-auto shadow-2xl">
-        
-        <!-- Region Tabs (San Francisco | Istanbul) -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-white/5">
-          <button onclick="selectMap('sf')" id="tabMap_sf" class="py-1.5 px-2 rounded-lg text-xs font-bold transition bg-orange-500/20 text-orange-300 border border-orange-400/40">
-            🌉 San Francisco
+      <!-- Right: Mission & Launch Control Panel -->
+      <div class="lg:col-span-5 lg:ml-auto w-full max-w-md hud-glass rounded-3xl p-4 flex flex-col gap-3 shadow-2xl">
+
+        <!-- City Selector -->
+        <div class="flex gap-2">
+          <button onclick="selectMap('istanbul')" data-map="istanbul" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs">🕌 İstanbul</button>
+          <button onclick="selectMap('sf')" data-map="sf" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs">🌉 San Francisco</button>
+        </div>
+
+        <!-- Start Mode -->
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] font-mono-hud font-bold text-slate-400 tracking-wider uppercase" data-i18n="startPoint">MISSION &amp; START POINT</div>
+          <button onclick="selectStartMode('runway')" data-start="runway" class="w-full text-left p-2.5 rounded-xl border">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-mono-hud text-[10px] font-black">RWY</span>
+                <div>
+                  <div class="text-xs font-extrabold text-white" data-i18n="startRunway">Runway Takeoff</div>
+                  <div id="lobbyRunwaySub" class="text-[10px] text-slate-400">Full takeoff &amp; circuit</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-plane-departure text-cyan-300 text-xs"></i>
+            </div>
           </button>
-          <button onclick="selectMap('istanbul')" id="tabMap_istanbul" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">
-            🕌 Istanbul
+
+          <button onclick="selectStartMode('approach')" data-start="approach" class="w-full text-left p-2.5 rounded-xl border">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 font-mono-hud text-[10px] font-black">FINAL</span>
+                <div>
+                  <div class="text-xs font-extrabold text-white" data-i18n="startFinal">Butter Landing Approach</div>
+                  <div id="lobbyFinalSub" class="text-[10px] text-slate-400">ISL RWY 35L • Marmara Final</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-plane-arrival text-orange-300 text-xs"></i>
+            </div>
+          </button>
+
+          <button onclick="selectStartMode('free')" data-start="free" class="w-full text-left p-2.5 rounded-xl border">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-mono-hud text-[10px] font-black">CITY</span>
+                <div>
+                  <div class="text-xs font-extrabold text-white" data-i18n="startFree">City &amp; Bay Free Flight</div>
+                  <div id="lobbyFreeSub" class="text-[10px] text-slate-400">Fly over real Bosphorus &amp; skyline</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-city text-purple-300 text-xs"></i>
+            </div>
           </button>
         </div>
 
-        <!-- Start Point Selector -->
+        <!-- Weather -->
         <div>
-          <div class="text-[10px] font-mono-hud font-bold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="startPoint">START POINT & MISSION</div>
-          <div class="space-y-1.5" id="startPointsList">
-            <button onclick="selectStartMode('approach')" id="btnStart_approach" class="start-row active w-full rounded-xl px-3 py-2 flex items-center justify-between text-left">
-              <div class="flex items-center gap-2.5">
-                <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-mono-hud text-[10px] font-bold">FINAL</span>
-                <div>
-                  <div class="text-xs font-bold text-white" data-i18n="startFinal">Butter Landing Approach</div>
-                  <div class="text-[10px] text-slate-400" id="txtFinalSub">SFO RWY 28L • 1.8 km Final</div>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono-hud text-emerald-400 font-bold">🧈</span>
-            </button>
-
-            <button onclick="selectStartMode('runway')" id="btnStart_runway" class="start-row w-full rounded-xl px-3 py-2 flex items-center justify-between text-left">
-              <div class="flex items-center gap-2.5">
-                <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono-hud text-[10px] font-bold">RWY</span>
-                <div>
-                  <div class="text-xs font-bold text-white" data-i18n="startRunway">Runway Takeoff</div>
-                  <div class="text-[10px] text-slate-400" id="txtRunwaySub">Full takeoff & circuit</div>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono-hud text-cyan-400">🛫</span>
-            </button>
-
-            <button onclick="selectStartMode('free')" id="btnStart_free" class="start-row w-full rounded-xl px-3 py-2 flex items-center justify-between text-left">
-              <div class="flex items-center gap-2.5">
-                <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono-hud text-[10px] font-bold">CITY</span>
-                <div>
-                  <div class="text-xs font-bold text-white" data-i18n="startFree">Bosphorus / Downtown Tour</div>
-                  <div class="text-[10px] text-slate-400" id="txtCitySub" data-i18n="startFreeSub">Fly over real skyline & bridges!</div>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono-hud text-purple-300">🏙️</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Weather & Time Strip -->
-        <div>
-          <div class="text-[10px] font-mono-hud font-bold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="weatherTime">ATMOSPHERE & WIND</div>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button onclick="selectWeather('sunset')" id="btnW_sunset" class="start-row active rounded-lg py-1.5 text-center text-[10px] font-bold">🌅 <span data-i18n="wSunset">Sunset</span></button>
-            <button onclick="selectWeather('day')" id="btnW_day" class="start-row rounded-lg py-1.5 text-center text-[10px] font-bold">☀️ <span data-i18n="wDay">Day</span></button>
-            <button onclick="selectWeather('night')" id="btnW_night" class="start-row rounded-lg py-1.5 text-center text-[10px] font-bold">🌙 <span data-i18n="wNight">Night</span></button>
-            <button onclick="selectWeather('storm')" id="btnW_storm" class="start-row rounded-lg py-1.5 text-center text-[10px] font-bold">⛈️ <span data-i18n="wStorm">Storm</span></button>
+          <div class="text-[10px] font-mono-hud font-bold text-slate-400 tracking-wider uppercase mb-1.5" data-i18n="weatherTime">ATMOSPHERE &amp; WIND</div>
+          <div class="flex gap-1.5">
+            <button onclick="selectWeather('sunset')" data-weather="sunset" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold" data-i18n="wSunset">Sunset</button>
+            <button onclick="selectWeather('day')" data-weather="day" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold" data-i18n="wDay">Day</button>
+            <button onclick="selectWeather('night')" data-weather="night" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold" data-i18n="wNight">Night</button>
+            <button onclick="selectWeather('storm')" data-weather="storm" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold" data-i18n="wStorm">Storm</button>
           </div>
         </div>
 
         <!-- Callsign + Assist -->
-        <div class="flex items-center gap-1.5">
-          <input type="text" id="inputCallsign" maxlength="14" placeholder="PILOT CALLSIGN" class="flex-1 bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono-hud font-bold text-orange-300 placeholder:text-slate-500 focus:outline-none focus:border-orange-400 uppercase">
-          <button onclick="toggleAssist()" id="btnAssistToggle" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono-hud font-bold shrink-0">
-            ASSIST: ON
+        <div class="flex gap-2">
+          <input id="inputCallsign" type="text" maxlength="16" placeholder="PILOT CALLSIGN"
+            class="flex-1 min-w-0 bg-slate-950/70 border border-slate-700/80 rounded-xl px-3 py-2 text-xs font-mono-hud text-white placeholder-slate-500 focus:outline-none focus:border-orange-400">
+          <button onclick="toggleAssist()" id="btnLobbyAssist" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-hud text-[10px] font-bold shrink-0">
+            OTOPİLOT: AÇIK
           </button>
         </div>
 
-        <!-- Primary Launch Button -->
-        <button onclick="launchFlight()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-base tracking-wide transition transform active:scale-[0.98] flex items-center justify-between shadow-xl shadow-orange-500/25">
+        <!-- LAUNCH BUTTON -->
+        <button onclick="launchFlight()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black flex items-center justify-between shadow-xl shadow-orange-500/25 active:scale-[0.98] transition">
           <div class="text-left">
-            <div class="leading-none" data-i18n="flyBtn">Fly Now</div>
-            <div class="text-[10px] font-mono-hud font-bold opacity-80 mt-0.5" id="txtFlyBtnSub">B737-800 • SFO 28L</div>
+            <div class="text-sm sm:text-base leading-none" data-i18n="flyBtn">Start Flight</div>
+            <div id="btnFlyMeta" class="text-[10px] font-mono-hud font-bold text-slate-900/80 mt-1">B737-800 • ISL 35L</div>
           </div>
-          <span class="px-2 py-1 rounded-lg bg-slate-950/20 font-mono-hud text-xs font-extrabold flex items-center gap-1">
-            Enter <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </span>
-        </button>
-
-      </div>
-    </div>
-
-    <!-- Bottom Fleet Selector Strip -->
-    <div class="w-full flex flex-col gap-1.5 pointer-events-auto shrink-0">
-      <div class="flex items-center justify-between">
-        <span class="text-[10px] font-mono-hud font-bold uppercase tracking-widest text-slate-400" data-i18n="selectAircraft">SELECT AIRCRAFT</span>
-        <span class="text-[10px] text-slate-500 hidden sm:inline">Satellite: Esri • Buildings: OpenFreeMap (OSM) • Elevation: AWS Terrarium</span>
-      </div>
-      <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl">
-        <button onclick="selectAircraft('b737')" id="fleet_b737" class="fleet-card active group relative overflow-hidden rounded-2xl text-left flex flex-col h-20 sm:h-24">
-          <img src="https://images.unsplash.com/photo-1556388158-158ea5ccacbd?auto=format&fit=crop&w=480&q=80" alt="Boeing 737-800" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
-          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
-          <div class="relative p-2 sm:p-2.5 flex flex-col justify-between h-full">
-            <div class="flex items-center justify-between">
-              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">1</span>
-              <span class="px-1.5 py-0.5 rounded bg-orange-500/25 border border-orange-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-orange-300" data-i18n="tagAirliner">AIRLINER</span>
-            </div>
-            <div>
-              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Boeing 737-800</div>
-              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subB737">Classic narrowbody jet</div>
-            </div>
-          </div>
-        </button>
-
-        <button onclick="selectAircraft('a320')" id="fleet_a320" class="fleet-card group relative overflow-hidden rounded-2xl text-left flex flex-col h-20 sm:h-24">
-          <img src="https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=480&q=80" alt="Airbus A320neo" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
-          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
-          <div class="relative p-2 sm:p-2.5 flex flex-col justify-between h-full">
-            <div class="flex items-center justify-between">
-              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">2</span>
-              <span class="px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-cyan-300" data-i18n="tagAirliner">AIRLINER</span>
-            </div>
-            <div>
-              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Airbus A320neo</div>
-              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subA320">Fly-by-wire smooth</div>
-            </div>
-          </div>
-        </button>
-
-        <button onclick="selectAircraft('b787')" id="fleet_b787" class="fleet-card group relative overflow-hidden rounded-2xl text-left flex flex-col h-20 sm:h-24">
-          <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=480&q=80" alt="Boeing 787-9" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-300">
-          <div class="absolute inset-0 bg-gradient-to-t from-[#060914] via-[#060914]/45 to-transparent"></div>
-          <div class="relative p-2 sm:p-2.5 flex flex-col justify-between h-full">
-            <div class="flex items-center justify-between">
-              <span class="px-1.5 py-0.5 rounded bg-slate-950/75 font-mono-hud text-[9px] font-bold text-slate-300">3</span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 font-mono-hud text-[8px] sm:text-[9px] font-bold text-emerald-300" data-i18n="tagWidebody">WIDEBODY</span>
-            </div>
-            <div>
-              <div class="text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Boeing 787-9</div>
-              <div class="text-[10px] text-slate-300 hidden sm:block" data-i18n="subB787">Dreamliner heavy jet</div>
-            </div>
-          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-950/15 font-mono-hud text-xs font-black">Enter →</span>
         </button>
       </div>
     </div>
 
+    <div class="text-[9px] font-mono-hud text-slate-500 text-center sm:text-right shrink-0">
+      Satellite: Esri World Imagery • Elevation: AWS Terrarium DEM • Buildings: OpenFreeMap OSM
+    </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- 2. PROFESSIONAL SCROLLING-TAPE AVIATION HUD -->
-  <!-- ========================================================================= -->
-  <div id="flightHud" class="fixed inset-0 z-20 hidden pointer-events-none select-none">
+  <!-- ======================================================================
+       IN-FLIGHT MSFS GLASS COCKPIT HUD (Zero Overlap on Desktop & Mobile!)
+       ====================================================================== -->
+  <div id="flightHud" class="hidden fixed inset-0 z-20 pointer-events-none">
 
-    <!-- Top Left: Aircraft & Airport Info (Desktop/Tablet so mobile top bar never overlaps) -->
-    <div class="hidden sm:block absolute top-3 left-3 hud-glass rounded-xl px-3 py-2 text-xs max-w-xs">
-      <div class="flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span class="font-mono-hud font-bold text-slate-300 text-[10px]" id="hudPlaneTag">B737-800</span>
-      </div>
-      <div class="font-bold text-white text-sm leading-tight truncate" id="hudAirportName">San Francisco Intl</div>
-      <div class="font-mono-hud text-[10px] text-slate-400 mt-0.5" id="hudRwyMeta">SFO 28L • 1.8 km • WIND 12kt</div>
-    </div>
+    <!-- TOP BAR -->
+    <div class="absolute top-0 left-0 right-0 safe-top px-3 flex items-start justify-between gap-2">
 
-    <!-- Live ATC Tower Radio Subtitle Pill (Top-Left below Airport card — Zero Overlap!) -->
-    <div id="atcRadioBar" class="hidden absolute top-20 left-3 hud-glass border-emerald-400/40 rounded-xl px-3 py-2 max-w-[260px] sm:max-w-xs shadow-2xl transition-all duration-300">
-      <div class="flex items-center gap-1.5 text-[10px] font-mono-hud font-black text-emerald-300">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <span id="atcSpeaker">📻 ATC TOWER</span>
-      </div>
-      <div class="text-[11px] font-semibold text-slate-100 leading-snug mt-0.5" id="atcMessage">Cleared for takeoff runway 05.</div>
-    </div>
-
-    <!-- Top Center: Live Canvas Scrolling Compass Tape + PAPI + Assist Pill -->
-    <div class="absolute top-3 left-3 sm:left-1/2 sm:-translate-x-1/2 flex flex-col items-start sm:items-center gap-1.5">
-      <div class="flex items-center gap-2">
-        <div class="hud-glass rounded-xl px-2.5 py-1 flex flex-col items-center">
-          <div class="relative w-36 sm:w-52 h-5 overflow-hidden compass-mask flex items-center justify-center">
-            <canvas id="compassTapeCanvas" width="208" height="22" class="w-full h-full"></canvas>
+      <!-- Top Left: Flight Info + ATC Radio -->
+      <div class="flex flex-col gap-1.5 max-w-[44vw] sm:max-w-[260px]">
+        <div class="hud-glass rounded-2xl px-3 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="hudPlaneTag" class="font-mono-hud font-bold text-[10px] text-emerald-300">B737-800</span>
           </div>
-          <div class="px-2 py-0.5 rounded bg-slate-950 border border-cyan-400/50 font-mono-hud font-black text-xs text-white -mt-0.5 shadow" id="hudHeadingBox">
-            297°
-          </div>
+          <div id="hudAirportName" class="text-xs sm:text-sm font-extrabold text-white truncate">İstanbul Atatürk / Boğaz</div>
+          <div id="hudAirportMeta" class="text-[10px] font-mono-hud text-slate-300 truncate">ISL 35L • 0 m • RÜZGÂR 10kt</div>
         </div>
 
-        <button onclick="toggleAssist()" id="hudAssistPill" class="pointer-events-auto hidden md:flex items-center gap-1.5 hud-glass hover:bg-slate-800 rounded-full px-3 py-1.5 text-[10px] font-mono-hud font-bold text-emerald-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span id="hudAssistLabel">ASSISTED</span>
-        </button>
-      </div>
-
-      <!-- 4 Dynamic PAPI Glideslope Lights -->
-      <div class="hud-glass rounded-full px-3 py-1 flex items-center gap-2" id="hudPapiLights" title="PAPI Glideslope (2 White + 2 Red = Perfect)">
-        <span class="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
-      </div>
-
-      <!-- 1-Click Auto-Approach Pill (İNİŞE GEÇ) -->
-      <button onclick="toggleAutoApproach()" id="btnAutoApproach" class="pointer-events-auto hidden mt-0.5 px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono-hud font-black text-[11px] tracking-wider shadow-lg shadow-emerald-500/30 transition transform active:scale-95">
-        İNİŞE GEÇ
-      </button>
-
-      <!-- Live Autopilot Guidance Card (Shown when İNİŞE GEÇ is active!) -->
-      <div id="autoApproachCard" class="hidden pointer-events-auto mt-0.5 hud-glass border-emerald-400/40 rounded-2xl px-3.5 py-2 flex items-center gap-3 shadow-2xl">
-        <div id="apDirArrow" class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-sm transition-transform duration-150">
-          <i class="fa-solid fa-arrow-up"></i>
-        </div>
-        <div class="text-left">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold text-white" id="apDirText">Piste hizalan</span>
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 font-mono-hud text-[9px] font-black text-emerald-300" id="apAutoThrBadge">OTO GAZ</span>
-          </div>
-          <div class="text-[10px] font-mono-hud text-slate-300 mt-0.5" id="apMetaText">2.4 km • 142 kt</div>
-        </div>
-        <button onclick="toggleAutoApproach()" class="w-6 h-6 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs ml-1">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Top Right: 7-Icon Camera Bar + Utility Buttons -->
-    <div class="absolute top-3 right-3 flex items-center gap-1.5 pointer-events-auto">
-      <!-- 7-Camera Sleek Pill Bar (Desktop) -->
-      <div id="camBar" class="hidden md:flex items-center gap-0.5 hud-glass rounded-2xl p-1 text-xs font-mono-hud">
-        <button onclick="setCameraMode(1)" data-cam="1" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Cockpit (Alt+1)">
-          <i class="fa-solid fa-window-maximize text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-        <button onclick="setCameraMode(0)" data-cam="0" class="cam-btn active px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 transition flex items-center gap-1.5" title="Follow (Alt+2)">
-          <i class="fa-solid fa-plane text-[11px]"></i><span class="cam-lbl font-bold text-[11px]">TAKİP</span>
-        </button>
-        <button onclick="setCameraMode(2)" data-cam="2" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Wing (Alt+3)">
-          <i class="fa-solid fa-jet-fighter text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-        <button onclick="setCameraMode(4)" data-cam="4" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Orbit (Alt+4)">
-          <i class="fa-solid fa-rotate text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-        <button onclick="setCameraMode(5)" data-cam="5" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Flyby (Alt+5)">
-          <i class="fa-solid fa-forward text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-        <button onclick="setCameraMode(3)" data-cam="3" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Tower (Alt+6)">
-          <i class="fa-solid fa-tower-observation text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-        <button onclick="setCameraMode(6)" data-cam="6" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Top-Down (Alt+7)">
-          <i class="fa-solid fa-crosshairs text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span>
-        </button>
-      </div>
-
-      <!-- Compact Mobile Cam Cycle Button -->
-      <button onclick="cycleCamera()" class="md:hidden hud-glass hover:bg-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono-hud font-bold text-emerald-300 flex items-center gap-1 transition" title="Camera (C)">
-        <i class="fa-solid fa-video text-[11px]"></i>
-        <span class="hidden sm:inline" id="txtCamName">FOLLOW</span>
-      </button>
-      <button onclick="retryApproach()" class="hud-glass hover:bg-slate-800 rounded-xl w-8 h-8 flex items-center justify-center text-xs text-amber-300 transition" title="Quick Retry (Space)">
-        <i class="fa-solid fa-rotate-right"></i>
-      </button>
-      <button onclick="toggleMute()" class="hud-glass hover:bg-slate-800 rounded-xl w-8 h-8 flex items-center justify-center text-xs text-slate-200 transition">
-        <i class="fa-solid fa-volume-high" id="iconHudMute"></i>
-      </button>
-      <button onclick="returnToLobby()" class="hud-glass hover:bg-red-900/60 rounded-xl w-8 h-8 flex items-center justify-center text-xs text-slate-200 transition" title="Menu (ESC)">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-    </div>
-
-    <!-- Center Alert Callout Banner (Positioned below Autopilot card so it NEVER overlaps!) -->
-    <div id="hudAlertBanner" class="hidden absolute top-44 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-mono-hud font-black text-xs sm:text-sm tracking-widest uppercase shadow-2xl">
-      STALL WARNING
-    </div>
-
-    <!-- LEFT SCROLLING AIRSPEED TAPE (IAS KT) -->
-    <div class="absolute left-3 top-1/2 -translate-y-1/2 hud-glass rounded-xl w-14 sm:w-16 h-52 sm:h-64 flex flex-col justify-between p-1.5 font-mono-hud">
-      <div class="text-[9px] text-slate-400 flex justify-between px-0.5"><span>IAS</span><span>KT</span></div>
-      <div class="relative flex-1 overflow-hidden tape-mask flex items-center justify-center">
-        <canvas id="speedTapeCanvas" width="64" height="200" class="w-full h-full"></canvas>
-        <!-- Center Readout Box -->
-        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-slate-950/95 border border-cyan-400/60 rounded px-1 py-0.5 text-center text-xs sm:text-sm font-black text-white shadow" id="hudSpeedBox">142</div>
-      </div>
-      <div class="text-[9px] text-cyan-300 text-center font-bold" id="hudMachBox">M 0.22</div>
-    </div>
-
-    <!-- RIGHT SCROLLING ALTITUDE & VSI TAPE (ALT FT) -->
-    <div class="absolute right-3 top-1/2 -translate-y-1/2 hud-glass rounded-xl w-16 sm:w-20 h-52 sm:h-64 flex flex-col justify-between p-1.5 font-mono-hud">
-      <div class="text-[9px] text-slate-400 flex justify-between px-0.5"><span>ALT</span><span>FT</span></div>
-      <div class="relative flex-1 overflow-hidden tape-mask flex items-center justify-center">
-        <canvas id="altTapeCanvas" width="80" height="200" class="w-full h-full"></canvas>
-        <!-- Center Readout Box -->
-        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-slate-950/95 border border-emerald-400/60 rounded px-1 py-0.5 text-center text-xs sm:text-sm font-black text-white shadow" id="hudAltBox">350</div>
-      </div>
-      <div class="flex flex-col text-[9px] leading-tight text-right px-0.5">
-        <span class="text-slate-300 font-bold" id="hudVsiBox">-420 fpm</span>
-        <span class="text-emerald-400 font-bold" id="hudRaBox">RA 340</span>
-      </div>
-    </div>
-
-    <!-- BOTTOM LEFT: LIVE SATELLITE MINIMAP (Hidden on tiny phones to keep joystick clear) -->
-    <div class="hidden sm:block absolute bottom-3 left-3 hud-glass rounded-2xl p-1.5 w-36 h-36 overflow-hidden">
-      <div class="relative w-full h-full rounded-xl overflow-hidden bg-slate-900">
-        <img id="minimapImg" src="" alt="Satellite Minimap" class="w-full h-full object-cover opacity-85">
-        <!-- Runway Line Overlay -->
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div class="w-1 h-10 bg-white/80 rounded-full shadow"></div>
-        </div>
-        <!-- Live Plane Marker -->
-        <div id="minimapPlaneDot" class="absolute w-3 h-3 text-orange-400 flex items-center justify-center text-xs transition-all duration-75" style="left:50%; top:75%; transform:translate(-50%,-50%)">
-          ▲
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM RIGHT: TWIN N1 ENGINE GAUGES & SYSTEMS (Desktop) -->
-    <div class="hidden sm:flex absolute bottom-3 right-3 hud-glass rounded-2xl px-3.5 py-2.5 items-center gap-3.5 font-mono-hud pointer-events-auto">
-      <!-- Dual SVG N1 Arcs -->
-      <div class="flex items-center gap-2">
-        <div class="relative w-12 h-12 flex items-center justify-center">
-          <svg viewBox="0 0 44 44" class="w-full h-full -rotate-90">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
-            <circle id="n1Arc1" cx="22" cy="22" r="18" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="40" stroke-linecap="round"/>
-          </svg>
-          <div class="absolute text-center">
-            <div class="text-[10px] font-black text-white leading-none" id="n1Val1">65</div>
-            <div class="text-[7px] text-slate-400">N1 %</div>
-          </div>
-        </div>
-        <div class="relative w-12 h-12 flex items-center justify-center">
-          <svg viewBox="0 0 44 44" class="w-full h-full -rotate-90">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
-            <circle id="n1Arc2" cx="22" cy="22" r="18" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="40" stroke-linecap="round"/>
-          </svg>
-          <div class="absolute text-center">
-            <div class="text-[10px] font-black text-white leading-none" id="n1Val2">65</div>
-            <div class="text-[7px] text-slate-400">N1 %</div>
-          </div>
+        <!-- ATC Radio Bar -->
+        <div id="atcRadioBar" class="hidden hud-glass border-emerald-400/40 rounded-2xl px-3 py-1.5">
+          <div id="atcSpeaker" class="text-[9px] font-mono-hud font-black text-emerald-300">📻 İSTANBUL KULE</div>
+          <div id="atcMessage" class="text-[11px] font-semibold text-slate-100 leading-snug mt-0.5"></div>
         </div>
       </div>
 
-      <div class="w-px h-10 bg-slate-700/70"></div>
-
-      <!-- Systems Toggles -->
-      <div class="flex flex-col gap-1 text-[10px]">
-        <div class="flex items-center gap-1.5">
-          <button onclick="toggleGear()" id="pillGear" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">GEAR ▼</button>
-          <button onclick="toggleFlaps()" id="pillFlaps" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold">FLAP FULL</button>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="toggleInvertPitch()" id="pillInvert" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-bold">PITCH: SIM</button>
-          <span class="text-amber-300 font-bold" id="hudThrText">THR 65%</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM CENTER: LIVE STEP-BY-STEP INTERACTIVE FLIGHT INSTRUCTOR -->
-    <div id="hudTutorialBar" class="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 hud-glass rounded-2xl px-3.5 py-2 flex-col gap-1 pointer-events-auto w-[290px] lg:w-[340px] max-w-[92vw] shadow-2xl border-orange-400/30">
-      <div class="flex items-center justify-between text-[10px] font-mono-hud">
+      <!-- Top Center: Compass + PAPI + Auto-Approach -->
+      <div class="hidden sm:flex flex-col items-center gap-1.5">
         <div class="flex items-center gap-2">
-          <span class="font-black text-orange-400 uppercase" id="tutBadge">EĞİTİM • ADIM 1/4</span>
-          <div class="flex items-center gap-1" id="tutDots">
-            <span class="w-4 h-1 rounded-full bg-orange-400"></span>
-            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
-            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
-            <span class="w-4 h-1 rounded-full bg-slate-700"></span>
+          <div class="hud-glass rounded-xl px-2.5 py-1 flex flex-col items-center">
+            <div class="relative w-44 h-5 overflow-hidden flex items-center justify-center">
+              <canvas id="compassTapeCanvas" width="180" height="22" class="w-full h-full"></canvas>
+            </div>
+            <div id="hudHeadingBox" class="px-2 py-0.5 rounded bg-slate-950 border border-cyan-400/50 font-mono-hud font-black text-xs text-white -mt-0.5">354°</div>
           </div>
+          <button onclick="toggleAssist()" class="pointer-events-auto hidden lg:flex items-center gap-1.5 hud-glass hover:bg-slate-800 rounded-full px-3 py-1.5 text-[10px] font-mono-hud font-bold text-emerald-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="hudAssistLabel">OTOPİLOT</span>
+          </button>
         </div>
-        <button onclick="skipTutorial()" class="text-slate-400 hover:text-white font-semibold transition" id="tutSkipBtn">Skip</button>
+
+        <div id="hudPapiLights" class="hud-glass rounded-full px-3 py-1 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+        </div>
+
+        <button onclick="toggleAutoApproach()" id="btnAutoApproach" class="pointer-events-auto hidden px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono-hud font-black text-[11px] tracking-wider shadow-lg transition">
+          İNİŞE GEÇ
+        </button>
+
+        <div id="autoApproachCard" class="hidden pointer-events-auto hud-glass border-emerald-400/40 rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+          <div id="apDirArrow" class="w-7 h-7 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xs transition-transform">
+            <i class="fa-solid fa-arrow-up"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="apDirText" class="text-xs font-extrabold text-white">Piste hizalan</span>
+              <span id="apAutoThrBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 font-mono-hud text-[9px] font-black">OTO GAZ</span>
+            </div>
+            <div id="apMetaText" class="text-[10px] font-mono-hud text-slate-300">1.4 km • 140 kt</div>
+          </div>
+          <button onclick="toggleAutoApproach()" class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="px-2.5 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400/50 font-mono-hud text-xs font-black text-orange-300 shrink-0" id="tutKey">A / D</span>
-        <div class="text-xs min-w-0 flex-1">
-          <div class="font-bold text-white leading-tight" id="tutTitle">Align with Runway Centerline</div>
-          <div class="text-[10px] text-slate-300 leading-snug mt-0.5" id="tutSub">Use A/D to stay centered against the crosswind.</div>
+
+      <!-- Top Right: Camera Bar + Utility Buttons -->
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <div id="camBar" class="hidden xl:flex items-center gap-0.5 hud-glass rounded-2xl p-1 text-xs font-mono-hud">
+          <button onclick="setCameraMode(1)" data-cam="1" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Cockpit"><i class="fa-solid fa-window-maximize text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+          <button onclick="setCameraMode(0)" data-cam="0" class="cam-btn px-2.5 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200" title="Follow"><i class="fa-solid fa-plane text-[11px]"></i><span class="cam-lbl font-bold text-[11px]">TAKİP</span></button>
+          <button onclick="setCameraMode(2)" data-cam="2" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Wing"><i class="fa-solid fa-jet-fighter text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+          <button onclick="setCameraMode(4)" data-cam="4" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Orbit"><i class="fa-solid fa-rotate text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+          <button onclick="setCameraMode(5)" data-cam="5" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Flyby"><i class="fa-solid fa-angles-right text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+          <button onclick="setCameraMode(3)" data-cam="3" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Tower"><i class="fa-solid fa-tower-observation text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+          <button onclick="setCameraMode(6)" data-cam="6" class="cam-btn px-2 py-1.5 rounded-xl text-slate-300" title="Top"><i class="fa-solid fa-crosshairs text-[11px]"></i><span class="cam-lbl hidden font-bold text-[11px]"></span></button>
+        </div>
+
+        <button onclick="cycleCamera()" class="xl:hidden hud-glass hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-emerald-300" title="Camera">
+          <i class="fa-solid fa-video text-xs"></i>
+        </button>
+        <button onclick="retryApproach()" class="hud-glass hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-amber-300" title="Reset">
+          <i class="fa-solid fa-rotate-right text-xs"></i>
+        </button>
+        <button onclick="toggleMute()" class="hud-glass hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-slate-200" title="Sound">
+          <i id="hudMuteIcon" class="fa-solid fa-volume-high text-xs"></i>
+        </button>
+        <button onclick="returnToLobby()" class="hud-glass hover:bg-slate-800 rounded-xl w-9 h-9 flex items-center justify-center text-slate-200" title="Menu">
+          <i class="fa-solid fa-bars text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- CENTER ALERT BANNER (Stall / Butter / ILS) -->
+    <div class="absolute top-28 sm:top-32 left-1/2 -translate-x-1/2">
+      <div id="hudAlertBanner" class="hidden"></div>
+    </div>
+
+    <!-- LEFT: IAS AIRSPEED TAPE -->
+    <div class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 hud-glass rounded-2xl p-1.5 w-14 sm:w-16 flex flex-col items-center">
+      <div class="text-[8px] sm:text-[9px] font-mono-hud text-slate-400">IAS KT</div>
+      <div class="relative w-full h-36 sm:h-48 overflow-hidden flex items-center justify-center">
+        <canvas id="speedTapeCanvas" width="56" height="190" class="w-full h-full"></canvas>
+        <div id="hudSpeedBox" class="absolute px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-400/70 font-mono-hud font-black text-xs sm:text-sm text-white">0</div>
+      </div>
+      <div id="hudMach" class="text-[9px] font-mono-hud text-cyan-300 mt-0.5">M 0.00</div>
+    </div>
+
+    <!-- RIGHT: ALTITUDE & VSI TAPE -->
+    <div class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 hud-glass rounded-2xl p-1.5 w-14 sm:w-16 flex flex-col items-center">
+      <div class="text-[8px] sm:text-[9px] font-mono-hud text-slate-400">ALT FT</div>
+      <div class="relative w-full h-36 sm:h-48 overflow-hidden flex items-center justify-center">
+        <canvas id="altTapeCanvas" width="56" height="190" class="w-full h-full"></canvas>
+        <div id="hudAltBox" class="absolute px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-400/70 font-mono-hud font-black text-xs sm:text-sm text-white">0</div>
+      </div>
+      <div id="hudVsi" class="text-[8px] font-mono-hud text-slate-300 mt-0.5">0 fpm</div>
+      <div id="hudRa" class="text-[8px] font-mono-hud text-emerald-300">RA 0</div>
+    </div>
+
+    <!-- DESKTOP BOTTOM: FLIGHT GUIDE (LEFT) + ENGINE PANEL (RIGHT) — ZERO OVERLAP! -->
+    <div id="hudTutorialBar" class="hidden md:flex absolute bottom-3 left-3 hud-glass rounded-2xl px-3.5 py-2.5 flex-col gap-1 pointer-events-auto w-[310px] border-orange-400/35 shadow-2xl">
+      <div class="flex items-center justify-between text-[10px] font-mono-hud">
+        <span id="tutBadge" class="font-black text-orange-400 uppercase">UÇUŞ REHBERİ • 1/4</span>
+        <button onclick="skipTutorial()" id="tutSkipBtn" class="text-slate-400 hover:text-white font-semibold">Gizle</button>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span id="tutKey" class="px-2 py-1 rounded-lg bg-orange-500/20 border border-orange-400/50 font-mono-hud text-[11px] font-black text-orange-300 shrink-0">9 / X</span>
+        <div class="min-w-0 flex-1">
+          <div id="tutTitle" class="text-xs font-bold text-white leading-tight">Kalkış İçin Gazı Aç</div>
+          <div id="tutSub" class="text-[10px] text-slate-300 leading-snug mt-0.5">9 tuşuna bas veya TOGA butonuna tıkla.</div>
           <div id="tutProgressWrap" class="hidden mt-1.5 flex items-center gap-2 font-mono-hud text-[10px]">
             <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div id="tutProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
             </div>
-            <span id="tutProgressVal" class="text-orange-300 font-bold shrink-0">0%</span>
+            <span id="tutProgressVal" class="text-amber-300 font-bold shrink-0">N1 21%</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MOBILE TOUCH CONTROLS (Zero Overflow, Portrait & Landscape Ready) -->
-    <div id="mobileControls" class="fixed inset-x-0 bottom-0 pb-4 px-4 flex items-end justify-between pointer-events-none sm:hidden">
-      <div id="joystickZone" class="relative w-32 h-32 rounded-full bg-slate-900/50 border-2 border-orange-400/45 backdrop-blur-sm pointer-events-auto flex items-center justify-center">
-        <div class="absolute inset-3 rounded-full border border-dashed border-orange-400/25 pointer-events-none"></div>
-        <div id="joystickKnob" class="w-12 h-12 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 border-2 border-white shadow-[0_0_16px_rgba(251,146,60,0.8)] pointer-events-none"></div>
-      </div>
-
-      <div class="flex items-center gap-1.5 pointer-events-auto mb-1">
-        <button onclick="toggleGear()" id="mobBtnGear" class="px-2.5 py-1.5 rounded-lg hud-glass text-[10px] font-mono-hud font-bold text-emerald-400">GEAR</button>
-        <button onclick="toggleFlaps()" id="mobBtnFlaps" class="px-2.5 py-1.5 rounded-lg hud-glass text-[10px] font-mono-hud font-bold text-cyan-300">FLAP</button>
-      </div>
-
-      <div class="flex flex-col items-center gap-1.5 pointer-events-auto">
-        <span class="text-[9px] font-mono-hud font-bold text-orange-300">THR</span>
-        <div class="h-32 w-10 flex items-center justify-center">
-          <input type="range" id="mobThrottleSlider" min="0" max="100" value="62" class="throttle-slider w-32 -rotate-90">
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 3. BUTTER LANDING SCORECARD MODAL -->
-  <!-- ========================================================================= -->
-  <div id="scoreModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-md glass-dark border-2 border-orange-400/60 rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center my-auto">
-      <div id="resEmoji" class="w-16 h-16 rounded-2xl bg-orange-500/20 border border-orange-400/50 flex items-center justify-center text-4xl shadow-lg mb-2">🧈</div>
-      <span id="resRankTag" class="text-[11px] font-mono-hud font-black uppercase tracking-widest px-3 py-0.5 rounded-full bg-orange-400/20 text-orange-300 mb-1">S+ RANK • TOP 1%</span>
-      <h2 id="resHeadline" class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">PURE BUTTER!</h2>
-      <p id="resSubline" class="text-xs text-slate-300 mt-1 mb-4">Passengers didn't even feel the wheels touch down!</p>
-
-      <div class="w-full grid grid-cols-3 gap-2 mb-4 font-mono-hud">
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblTouchdown">TOUCHDOWN</div>
-          <div class="text-base sm:text-lg font-black text-amber-400" id="resFpm">-38 fpm</div>
-        </div>
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblGForce">G-FORCE</div>
-          <div class="text-base sm:text-lg font-black text-cyan-300" id="resGForce">1.08 G</div>
-        </div>
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-          <div class="text-[9px] text-slate-400 uppercase" data-i18n="lblScore">SCORE</div>
-          <div class="text-base sm:text-lg font-black text-emerald-400" id="resTotalScore">98 / 100</div>
-        </div>
-      </div>
-
-      <div class="w-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mb-4 text-xs flex items-center justify-between text-slate-300 font-mono-hud">
-        <span id="resMetaMap">🌉 SFO 28L • B737-800</span>
-        <span id="resMetaCenter" class="text-cyan-300">Centerline: 1.2m</span>
-      </div>
-
-      <div id="resLeaderboardStatus" class="w-full text-[11px] font-semibold text-emerald-400 mb-4 hidden">
-        <i class="fa-solid fa-check-circle mr-1"></i> <span data-i18n="lbSaved">Score saved to Global Leaderboard!</span>
-      </div>
-
-      <div class="w-full grid grid-cols-2 gap-2 mb-2.5">
-        <button onclick="downloadScorecardPNG()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg">
-          <i class="fa-solid fa-download"></i>
-          <span data-i18n="btnSaveCard">Save Card (PNG)</span>
-        </button>
-        <button onclick="shareScoreText()" class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-share-nodes"></i>
-          <span data-i18n="btnShare">Share Score</span>
-        </button>
-      </div>
-
-      <div class="w-full grid grid-cols-2 gap-2">
-        <button onclick="retryApproach()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-rotate-right"></i>
-          <span data-i18n="btnRetry">Fly Again</span>
-        </button>
-        <button onclick="returnToLobby()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
-          <span data-i18n="btnMenu">Main Menu</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 4. GLOBAL LEADERBOARD MODAL -->
-  <!-- ========================================================================= -->
-  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-lg glass-dark border border-orange-400/40 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[86vh]">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🏆</span>
-          <div>
-            <h3 class="font-black text-base sm:text-lg text-white leading-none" data-i18n="lbTitle">Global Butter Leaderboard</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="lbSub">Softest touchdowns worldwide (live)</p>
+    <!-- DESKTOP BOTTOM RIGHT: TWIN N1 ENGINE GAUGES + CLICKABLE TOGA -->
+    <div class="hidden md:flex absolute bottom-3 right-3 hud-glass rounded-2xl px-3.5 py-2.5 items-center gap-3 font-mono-hud pointer-events-auto">
+      <div class="flex items-center gap-2">
+        <div class="relative w-11 h-11 flex items-center justify-center">
+          <svg viewBox="0 0 44 44" class="w-full h-full -rotate-90">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
+            <circle id="n1Arc1" cx="22" cy="22" r="18" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="90" stroke-linecap="round"/>
+          </svg>
+          <div class="absolute text-center">
+            <div id="n1Val1" class="text-[10px] font-black text-white leading-none">21</div>
+            <div class="text-[7px] text-slate-400">N1%</div>
           </div>
         </div>
-        <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+        <div class="relative w-11 h-11 flex items-center justify-center">
+          <svg viewBox="0 0 44 44" class="w-full h-full -rotate-90">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
+            <circle id="n1Arc2" cx="22" cy="22" r="18" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="90" stroke-linecap="round"/>
+          </svg>
+          <div class="absolute text-center">
+            <div id="n1Val2" class="text-[10px] font-black text-white leading-none">21</div>
+            <div class="text-[7px] text-slate-400">N1%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-px h-9 bg-slate-700/70"></div>
+
+      <div class="flex flex-col gap-1 text-[10px]">
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleGear()" id="pillGear" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">TEKER ▼</button>
+          <button onclick="toggleFlaps()" id="pillFlaps" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold">FLAP TAM</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleInvertPitch()" id="pillInvert" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-bold">BURUN: SİM</button>
+          <button onclick="setTogaThrottle()" class="px-2 py-0.5 rounded bg-orange-500/25 hover:bg-orange-500/40 border border-orange-400/50 text-amber-300 font-black" title="Toggle TOGA / Idle">
+            <span id="hudThrText">GAZ 0%</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MOBILE TOUCH CONTROLS (Android & iOS — Shown on < md screens)
+         ==================================================================== -->
+    <div class="md:hidden absolute bottom-0 left-0 right-0 safe-bottom px-3 pb-3 flex items-end justify-between pointer-events-none">
+
+      <!-- Bottom-Left: Virtual Yoke Joystick -->
+      <div id="mobJoystickZone" class="pointer-events-auto relative w-32 h-32 rounded-full hud-glass border-2 border-slate-500/40 flex items-center justify-center touch-none">
+        <div class="w-12 h-12 rounded-full border border-slate-500/30 pointer-events-none"></div>
+        <div id="mobJoystickKnob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 shadow-xl border-2 border-white/60 pointer-events-none"></div>
+        <span class="absolute top-1.5 text-[8px] font-mono-hud text-slate-400">YOKE</span>
+      </div>
+
+      <!-- Bottom-Right: Quick System Buttons + Vertical Throttle Slider -->
+      <div class="pointer-events-auto flex items-end gap-2">
+        <div class="flex flex-col gap-1.5">
+          <button onclick="setTogaThrottle()" class="px-3 py-2 rounded-xl bg-orange-500 text-slate-950 font-mono-hud text-[11px] font-black shadow-lg active:scale-95">TOGA</button>
+          <button onclick="toggleGear()" id="mobBtnGear" class="px-2.5 py-1.5 rounded-xl hud-glass text-emerald-300 font-mono-hud text-[10px] font-bold">TEKER ▼</button>
+          <button onclick="toggleFlaps()" id="mobBtnFlaps" class="px-2.5 py-1.5 rounded-xl hud-glass text-cyan-300 font-mono-hud text-[10px] font-bold">FLAP ▼</button>
+        </div>
+
+        <div class="hud-glass rounded-2xl px-2 py-2 flex flex-col items-center gap-1">
+          <span id="mobThrVal" class="font-mono-hud text-[10px] font-black text-amber-300">0%</span>
+          <input id="mobThrottleSlider" type="range" min="0" max="100" value="0" class="vertical-thr h-28 w-7 accent-orange-400">
+          <span class="font-mono-hud text-[8px] text-slate-400">THR</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SCORECARD MODAL
+       ====================================================================== -->
+  <div id="scoreModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="hud-glass rounded-3xl p-6 max-w-md w-full text-center shadow-2xl border-orange-400/40">
+      <div id="scoreRankBadge" class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-mono-hud text-[11px] font-black">S+ RANK</div>
+      <h2 id="scoreTitle" class="text-2xl sm:text-3xl font-black text-white mt-2">PURE BUTTER! 🧈</h2>
+      <p id="scoreSubtitle" class="text-xs text-slate-300 mt-1"></p>
+
+      <div class="grid grid-cols-3 gap-2 mt-5 font-mono-hud">
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-[9px] text-slate-400" data-i18n="lblTouchdown">TOUCHDOWN</div>
+          <div id="scoreFpm" class="text-sm font-black text-white mt-1">-42 FPM</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-[9px] text-slate-400" data-i18n="lblGForce">G-FORCE</div>
+          <div id="scoreG" class="text-sm font-black text-cyan-300 mt-1">1.05 G</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-[9px] text-slate-400" data-i18n="lblScore">SCORE</div>
+          <div id="scoreTotal" class="text-sm font-black text-emerald-300 mt-1">98/100</div>
+        </div>
+      </div>
+      <div id="scoreMeta" class="text-[11px] font-mono-hud text-slate-400 mt-3"></div>
+
+      <div class="grid grid-cols-2 gap-2 mt-5">
+        <button onclick="downloadScoreCard()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold" data-i18n="btnSaveCard">Save Card (PNG)</button>
+        <button onclick="shareScore()" class="py-2.5 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold" data-i18n="btnShare">Share Score</button>
+        <button onclick="retryApproach()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 text-xs font-black" data-i18n="btnRetry">Fly Again</button>
+        <button onclick="returnToLobby()" class="py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold" data-i18n="btnMenu">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="lbModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="hud-glass rounded-3xl p-5 max-w-md w-full max-h-[80dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-black text-white" data-i18n="lbTitle">Global Butter Leaderboard</h3>
+          <p class="text-[11px] text-slate-400" data-i18n="lbSub">Softest touchdowns worldwide (live)</p>
+        </div>
+        <button onclick="closeLeaderboard()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
-        <div class="text-center py-8 text-xs text-slate-400">Loading global pilots...</div>
-      </div>
+      <div id="lbList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- 5. AUTO-PAUSE OVERLAY (Triggered when switching tabs/windows!) -->
-  <!-- ========================================================================= -->
-  <div id="pauseModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-dark border border-orange-400/40 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center gap-3">
-      <div class="w-12 h-12 rounded-2xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-2xl">⏸️</div>
-      <h3 class="text-2xl font-black text-white tracking-tight" data-i18n="pauseTitle">FLIGHT PAUSED</h3>
-      <p class="text-xs text-slate-300" data-i18n="pauseSub">Simulation paused automatically while you were away. Your aircraft is safe!</p>
-      <button onclick="resumeFlight()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-sm transition shadow-lg">
-        <i class="fa-solid fa-play mr-1.5"></i> <span data-i18n="pauseResume">Resume Flight</span>
-      </button>
-      <button onclick="returnToLobby()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-        <span data-i18n="btnMenu">Main Menu</span>
-      </button>
-    </div>
-  </div>
-
-  <canvas id="scorecardCanvas" width="1080" height="1350" class="hidden"></canvas>
-  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 border border-orange-400/50 text-orange-300 text-xs font-bold shadow-2xl"></div>
-
-  <!-- AAA Three.js ES Module Engine -->
-  <script type="module" src="/butter-landing/game.js"></script>
-  <script src="/assets/tracker.js" defer></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
