@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Butter Landing 3D — Photorealistic Browser Flight & Crosswind Landing Simulator</title>
-  <meta name="description" content="Play Butter Landing 3D free in your browser! Real satellite terrain, 3D Boeing 737, Airbus A320 & B787 Dreamliner, physical sky & clouds, San Francisco SFO & Istanbul Bosphorus, crosswind landing scorecard & global leaderboard.">
+  <title>Butter Landing — Photorealistic Browser Flight & Crosswind Landing Simulator</title>
+  <meta name="description" content="Play Butter Landing free in your browser! Real satellite terrain, real OpenStreetMap city buildings, Boeing 737, Airbus A320 & B787 Dreamliner over Istanbul Bosphorus & San Francisco Bay.">
   <meta name="keywords" content="butter landing game, butter landing 3d, photorealistic browser flight simulator, free 3d flight simulator, boeing 737 browser simulator, san francisco sfo landing game, istanbul flight simulator, crosswind landing simulator, online plane landing game">
   <link rel="canonical" href="https://pratikbase.com/butter-landing/">
   <link rel="manifest" href="/manifest.json">
@@ -79,6 +79,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 
+  <!-- MapLibre GL JS (Real World Satellite + Terrarium Elevation + Real OSM Buildings — Zero API Key) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
   <!-- Three.js r162 ES Module Import Map -->
   <script type="importmap">
   {
@@ -109,8 +113,11 @@
       -webkit-user-select: none;
     }
     .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
-    #gameCanvasWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    #mapContainer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    #gameCanvasWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+    #orbitCatcher { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; }
     canvas { display: block; width: 100%; height: 100%; }
+    .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
 
     /* Aviation Glass Panels */
     .glass-dark {
@@ -177,14 +184,18 @@
 </head>
 <body class="text-slate-100">
 
-  <!-- 3D Photorealistic WebGL2 Canvas -->
+  <!-- Real-World MapLibre GL Stage (Satellite + Real DEM Elevation + Real OSM Buildings) -->
+  <div id="mapContainer"></div>
+  <!-- Transparent Three.js WebGL2 Aircraft Overlay -->
   <div id="gameCanvasWrap"></div>
+  <!-- Mouse Orbit / Zoom Interaction Layer -->
+  <div id="orbitCatcher"></div>
 
   <!-- Loading Veil (Fades out once satellite tiles & GLB aircraft load) -->
   <div id="loadingVeil" class="fixed inset-0 z-50 bg-[#060913] flex flex-col items-center justify-center gap-3 transition-opacity duration-500">
     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-300 flex items-center justify-center text-2xl shadow-xl animate-pulse">✈️</div>
-    <div class="font-black text-lg tracking-tight text-white">BUTTER LANDING <span class="text-orange-400">3D</span></div>
-    <div id="loadingStatus" class="text-xs font-mono-hud text-slate-400">Streaming satellite terrain & 3D aircraft...</div>
+    <div class="font-black text-lg tracking-tight text-white">BUTTER <span class="text-orange-400">LANDING</span></div>
+    <div id="loadingStatus" class="text-xs font-mono-hud text-slate-400">Streaming real-world satellite & city buildings...</div>
     <div class="w-48 h-1 bg-slate-800 rounded-full overflow-hidden">
       <div id="loadingBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-300" style="width: 25%"></div>
     </div>
@@ -210,7 +221,7 @@
           <span data-i18n="eyebrow">PHOTOREALISTIC FLIGHT SIMULATOR</span>
         </div>
         <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-none mt-0.5">
-          Butter Landing <span class="text-orange-400">3D</span>
+          Butter <span class="text-orange-400">Landing</span>
         </h1>
         <div class="text-[10px] sm:text-xs font-mono-hud tracking-[0.16em] text-slate-300/90 uppercase mt-0.5" id="lobbyRegionSubtitle">
           SAN FRANCISCO BAY • REAL SATELLITE TERRAIN
@@ -324,8 +335,8 @@
               <div class="flex items-center gap-2.5">
                 <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono-hud text-[10px] font-bold">CITY</span>
                 <div>
-                  <div class="text-xs font-bold text-white" data-i18n="startFree">Downtown & Bridges (600m)</div>
-                  <div class="text-[10px] text-slate-400" id="txtCitySub" data-i18n="startFreeSub">Fly over 3D skyscrapers & bay!</div>
+                  <div class="text-xs font-bold text-white" data-i18n="startFree">Bosphorus / Downtown Tour</div>
+                  <div class="text-[10px] text-slate-400" id="txtCitySub" data-i18n="startFreeSub">Fly over real skyline & bridges!</div>
                 </div>
               </div>
               <span class="text-[10px] font-mono-hud text-purple-300">🏙️</span>
@@ -366,11 +377,11 @@
       </div>
     </div>
 
-    <!-- Bottom Fleet Selector Strip (Real 3D GLB Models — Always 100% visible above bottom edge!) -->
+    <!-- Bottom Fleet Selector Strip -->
     <div class="w-full flex flex-col gap-1.5 pointer-events-auto shrink-0">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] font-mono-hud font-bold uppercase tracking-widest text-slate-400" data-i18n="selectAircraft">SELECT 3D AIRCRAFT (REAL GLB MODELS)</span>
-        <span class="text-[10px] text-slate-500 hidden sm:inline">Terrain: Esri World Imagery + AWS Terrarium DEM • Models: amvlab (CC BY 4.0)</span>
+        <span class="text-[10px] font-mono-hud font-bold uppercase tracking-widest text-slate-400" data-i18n="selectAircraft">SELECT AIRCRAFT</span>
+        <span class="text-[10px] text-slate-500 hidden sm:inline">Satellite: Esri • Buildings: OpenFreeMap (OSM) • Elevation: AWS Terrarium</span>
       </div>
       <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl">
         <button onclick="selectAircraft('b737')" id="fleet_b737" class="fleet-card active group relative overflow-hidden rounded-2xl text-left flex flex-col h-20 sm:h-24">
