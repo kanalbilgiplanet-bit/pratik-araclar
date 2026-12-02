@@ -163,6 +163,29 @@ export function updateHud(state) {
     stallBanner.classList.remove('hidden');
   }
 
+  // Live Satellite Minimap Update
+  const mmImg = el('minimapImg');
+  if (mmImg) {
+    const z = 13, n = Math.pow(2, z);
+    const tx = Math.floor(((state.anchorLon + 180) / 360) * n);
+    const latRad = (state.anchorLat * Math.PI) / 180;
+    const ty = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+    const targetSrc = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+    if (mmImg.getAttribute('data-tile') !== targetSrc) {
+      mmImg.setAttribute('data-tile', targetSrc);
+      mmImg.src = targetSrc;
+    }
+  }
+  const mmDot = el('minimapPlaneDot');
+  if (mmDot) {
+    const px = Math.max(10, Math.min(90, 50 + (state.localX / 1200) * 40));
+    const py = Math.max(10, Math.min(90, 55 + (state.localZ / 2400) * 35));
+    const relRot = -((state.yaw * 180) / Math.PI);
+    mmDot.style.left = `${px}%`;
+    mmDot.style.top = `${py}%`;
+    mmDot.style.transform = `translate(-50%, -50%) rotate(${relRot.toFixed(1)}deg)`;
+  }
+
   // Smart Mode-Aware Flight Guide (NEVER shown in Free City Tour!)
   updateFlightGuide(state, iasKt, altFt, n1Pct);
 }

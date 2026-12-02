@@ -249,6 +249,13 @@ export function queryGroundElevation(lon, lat) {
 }
 
 export function applyWorldAtmosphere(weather) {
+  const mc = document.getElementById('mapContainer');
+  if (mc) {
+    if (weather === 'sunset') mc.style.background = 'linear-gradient(to bottom, #1e3a5f 0%, #3d6b99 28%, #e5a97c 58%, #0c1424 100%)';
+    else if (weather === 'day') mc.style.background = 'linear-gradient(to bottom, #0284c7 0%, #38bdf8 32%, #bae6fd 62%, #0c1424 100%)';
+    else if (weather === 'night') mc.style.background = 'linear-gradient(to bottom, #020617 0%, #0f172a 45%, #1e293b 70%, #020617 100%)';
+    else mc.style.background = 'linear-gradient(to bottom, #1e293b 0%, #475569 38%, #64748b 65%, #0f172a 100%)';
+  }
   if (!map || !map.isStyleLoaded()) return;
   if (weather === 'sunset') {
     map.setSky({
@@ -441,48 +448,47 @@ export function initWorld(state, onReady) {
 
     render(gl, args) {
       if (!stateRef || !threeRenderer || !aircraftRoot) return;
-      if (stateRef.phase === 'lobby') return;
 
       const matrix = (Array.isArray(args) || ArrayBuffer.isView(args))
         ? args
         : args.defaultProjectionData.mainMatrix;
 
-      const groundElev = queryGroundElevation(stateRef.lon, stateRef.lat);
-      const centerElev = (map.transform && typeof map.transform.elevation === 'number')
-        ? map.transform.elevation
-        : 0;
-      // Ensure tires always sit cleanly ON TOP of the runway surface even across DEM tile slopes
-      const baseElev = Math.max(groundElev, centerElev);
-      const totalAlt = baseElev + Math.max(0, stateRef.aglM) + 1.4;
+      const ap = AIRPORTS[stateRef.map];
+      const isLobby = stateRef.phase === 'lobby';
+      const renderLon = isLobby ? ap.cityLon : stateRef.lon;
+      const renderLat = isLobby ? ap.cityLat : stateRef.lat;
+      const renderAgl = isLobby ? 220 : Math.max(0, stateRef.aglM);
+      const renderHdg = isLobby ? ap.cityHeadingDeg : stateRef.headingDeg;
 
-      const merc = maplibregl.MercatorCoordinate.fromLngLat([stateRef.lon, stateRef.lat], 0);
+      // Flat-plane altitude (no bumpy pre-2018 SRTM DEM hills across runways!)
+      const merc = maplibregl.MercatorCoordinate.fromLngLat([renderLon, renderLat], 0);
       const scale = merc.meterInMercatorCoordinateUnits();
-      const tz = (totalAlt - centerElev) * scale;
+      const tz = (renderAgl + 0.6) * scale;
 
-      // Hide exterior plane in Cockpit camera mode (camMode === 1)
-      aircraftRoot.visible = (stateRef.camMode !== 1);
+      // Hide exterior plane only in Cockpit camera mode (camMode === 1)
+      aircraftRoot.visible = isLobby || (stateRef.camMode !== 1);
       aircraftRoot.position.set(0, 0, 0);
       aircraftRoot.rotation.set(
-        stateRef.pitch,
-        -THREE.MathUtils.degToRad(stateRef.headingDeg),
-        stateRef.roll,
+        isLobby ? 0.03 : stateRef.pitch,
+        -THREE.MathUtils.degToRad(renderHdg),
+        isLobby ? -0.12 : stateRef.roll,
         'YXZ'
       );
 
       // Ground contact shadow right below aircraft when close to runway (< 55m AGL)
       if (shadowMesh) {
-        const showShadow = aircraftRoot.visible && stateRef.aglM < 55;
+        const showShadow = !isLobby && aircraftRoot.visible && renderAgl < 55;
         shadowMesh.visible = showShadow;
         if (showShadow) {
-          shadowMesh.position.set(0, -stateRef.aglM + 0.15, 0);
-          shadowMesh.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(stateRef.headingDeg));
-          shadowMesh.material.opacity = Math.max(0, 1 - stateRef.aglM / 55);
+          shadowMesh.position.set(0, -renderAgl - 0.35, 0);
+          shadowMesh.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(renderHdg));
+          shadowMesh.material.opacity = Math.max(0, 1 - renderAgl / 55);
         }
       }
 
       // Animate retractable landing gear
       if (gearParts) {
-        const t = stateRef.gearAnim;
+        const t = isLobby ? 0 : stateRef.gearAnim;
         gearParts.group.visible = t > 0.02;
         gearParts.nosePivot.rotation.x = -(1 - t) * (Math.PI * 0.52);
         gearParts.leftPivot.rotation.z = (1 - t) * (Math.PI * 0.52);
@@ -508,7 +514,8 @@ export function initWorld(state, onReady) {
   };
 
   map.on('style.load', () => {
-    map.setTerrain({ source: 'terrainSource', exaggeration: 1.1 });
+    // 0.001 exaggeration keeps runways 100% laser-flat while enabling MapLibre's native atmospheric setSky!
+    map.setTerrain({ source: 'terrainSource', exaggeration: 0.001 });
     applyWorldAtmosphere(stateRef.weather);
     map.addLayer(aircraftCustomLayer);
   });
@@ -525,14 +532,30 @@ export function initWorld(state, onReady) {
 export function syncWorldCamera(state, elapsedSec) {
   if (!map) return;
 
-  // Lobby scenic rotating aerial showcase over real Istanbul Bosphorus or SF Bay
+  // Lobby scenic rotating aerial showcase orbiting around the live 3D aircraft over Istanbul/SF!
   if (state.phase === 'lobby') {
     const ap = AIRPORTS[state.map];
+    const bearing = (ap.cityHeadingDeg + 32 + elapsedSec * 9) % 360;
+    const pitch = 74;
+    const agl = 220;
+    const pitchRad = THREE.MathUtils.degToRad(pitch);
+    const aheadM = agl * Math.tan(pitchRad) + 8;
+    const totalCamDistM = 95 + agl / Math.cos(pitchRad);
+
+    const hPx = Math.max(480, window.innerHeight || 800);
+    const camToScreenPx = hPx / (2 * Math.tan(THREE.MathUtils.degToRad(36.87) / 2));
+    const cosLat = Math.cos(THREE.MathUtils.degToRad(ap.cityLat));
+    const rawZoom = Math.log2((40075016.686 * cosLat) / (512 * (totalCamDistM / camToScreenPx)));
+
+    const bRad = THREE.MathUtils.degToRad(bearing);
+    const centerLat = ap.cityLat + (aheadM * Math.cos(bRad)) / 111320;
+    const centerLon = ap.cityLon + (aheadM * Math.sin(bRad)) / (111320 * cosLat);
+
     map.jumpTo({
-      center: [ap.cityLon, ap.cityLat],
-      zoom: 15.1,
-      pitch: 70,
-      bearing: (ap.cityHeadingDeg + elapsedSec * 2.8) % 360
+      center: [centerLon, centerLat],
+      zoom: Math.max(13, Math.min(18.5, rawZoom)),
+      pitch,
+      bearing
     });
     return;
   }
@@ -542,8 +565,8 @@ export function syncWorldCamera(state, elapsedSec) {
   let chaseDistM = state.camChaseDist;
 
   if (state.camMode === 0) {
-    // Follow + 360° touch/mouse orbit
-    pitch = Math.max(15, Math.min(82, 77 - state.camOrbitPitchDeg + THREE.MathUtils.radToDeg(state.pitch) * 0.45));
+    // Follow + 360° touch/mouse orbit (steady pitch keeps chase camera locked behind tail even in steep climb!)
+    pitch = Math.max(18, Math.min(76, 74 - state.camOrbitPitchDeg));
   } else if (state.camMode === 1) {
     // Cockpit view
     bearing = state.headingDeg;

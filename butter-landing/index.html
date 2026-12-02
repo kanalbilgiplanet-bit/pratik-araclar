@@ -115,61 +115,70 @@
       </div>
     </div>
 
-    <!-- Middle Content: Desktop 2-Col / Mobile Stacked -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end my-auto py-3">
+    <!-- Middle Content: Side-by-side on >= 768px (md:) so narrow desktop windows NEVER clip! -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 lg:gap-5 items-end my-auto py-2">
 
       <!-- Left: Selected Aircraft Specs & Selector -->
-      <div class="lg:col-span-7 flex flex-col gap-3">
-        <div class="hidden sm:block max-w-xl">
+      <div class="md:col-span-6 lg:col-span-7 flex flex-col gap-2.5">
+        <div class="hidden sm:block max-w-lg">
           <span id="lobbyPlaneBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 font-mono-hud text-[10px] font-bold">COMMERCIAL AIRLINER</span>
-          <h2 id="lobbyPlaneName" class="text-3xl font-black text-white mt-1.5">Boeing 737-800</h2>
-          <p id="lobbyPlaneDesc" class="text-xs text-slate-300 leading-relaxed mt-1"></p>
+          <h2 id="lobbyPlaneName" class="text-2xl lg:text-3xl font-black text-white mt-1">Boeing 737-800</h2>
+          <p id="lobbyPlaneDesc" class="text-[11px] lg:text-xs text-slate-300 leading-relaxed mt-1"></p>
 
-          <div class="hud-glass rounded-2xl p-3 mt-3 grid grid-cols-3 gap-3 max-w-md font-mono-hud">
+          <div class="hud-glass rounded-2xl p-2.5 mt-2.5 grid grid-cols-3 gap-2.5 max-w-md font-mono-hud">
             <div>
               <div class="text-[9px] text-slate-400" data-i18n="specCruise">CRUISE</div>
-              <div id="specCruiseVal" class="text-sm font-black text-white mt-0.5">842 km/h</div>
-              <div id="specCruiseSub" class="text-[10px] text-slate-400">Mach 0.785</div>
+              <div id="specCruiseVal" class="text-xs lg:text-sm font-black text-white mt-0.5">842 km/h</div>
+              <div id="specCruiseSub" class="text-[9px] text-slate-400">Mach 0.785</div>
             </div>
             <div>
               <div class="text-[9px] text-slate-400" data-i18n="specRange">APPROACH</div>
-              <div id="specVrefVal" class="text-sm font-black text-cyan-300 mt-0.5">142 kt</div>
-              <div id="specVrefSub" class="text-[10px] text-slate-400">Vref Full Flap</div>
+              <div id="specVrefVal" class="text-xs lg:text-sm font-black text-cyan-300 mt-0.5">142 kt</div>
+              <div id="specVrefSub" class="text-[9px] text-slate-400">Vref Full Flap</div>
             </div>
             <div>
               <div class="text-[9px] text-slate-400" data-i18n="specEngines">ENGINES</div>
-              <div id="specEngVal" class="text-sm font-black text-orange-300 mt-0.5">2 × CFM56</div>
-              <div id="specEngSub" class="text-[10px] text-slate-400">2 × 121 kN</div>
+              <div id="specEngVal" class="text-xs lg:text-sm font-black text-orange-300 mt-0.5">2 × CFM56</div>
+              <div id="specEngSub" class="text-[9px] text-slate-400">2 × 121 kN</div>
             </div>
           </div>
         </div>
 
-        <!-- 3 Aircraft Cards (Always visible & tappable on Desktop, Android & iOS!) -->
+        <!-- 3 Aircraft Cards with Crisp Jet Visuals -->
         <div>
           <div class="text-[10px] font-mono-hud font-bold text-slate-400 tracking-wider uppercase mb-1.5" data-i18n="selectAircraft">SELECT AIRCRAFT</div>
           <div class="grid grid-cols-3 gap-2 max-w-xl">
             <button onclick="selectAircraft('b737')" data-aircraft="b737" class="text-left p-2.5 rounded-2xl border-2 border-orange-400 bg-slate-900/85">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-mono-hud font-bold text-orange-300">01</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 font-bold hidden sm:inline" data-i18n="tagAirliner">AIRLINER</span>
+                <span class="text-[8px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 font-bold hidden lg:inline" data-i18n="tagAirliner">AIRLINER</span>
               </div>
-              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">B737-800</div>
+              <div class="my-1.5 h-8 rounded-lg bg-gradient-to-br from-orange-500/15 to-slate-800/70 flex items-center justify-center text-orange-300">
+                <i class="fa-solid fa-plane-up text-base"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight">B737-800</div>
               <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subB737">Classic narrowbody</div>
             </button>
             <button onclick="selectAircraft('a320')" data-aircraft="a320" class="text-left p-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/65">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-mono-hud font-bold text-cyan-300">02</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold hidden sm:inline" data-i18n="tagAirliner">AIRLINER</span>
+                <span class="text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold hidden lg:inline" data-i18n="tagAirliner">AIRLINER</span>
               </div>
-              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">A320neo</div>
+              <div class="my-1.5 h-8 rounded-lg bg-gradient-to-br from-cyan-500/15 to-slate-800/70 flex items-center justify-center text-cyan-300">
+                <i class="fa-solid fa-plane text-base"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight">A320neo</div>
               <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subA320">Fly-by-wire smooth</div>
             </button>
             <button onclick="selectAircraft('b787')" data-aircraft="b787" class="text-left p-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/65">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-mono-hud font-bold text-emerald-300">03</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold hidden sm:inline" data-i18n="tagWidebody">WIDEBODY</span>
+                <span class="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold hidden lg:inline" data-i18n="tagWidebody">WIDEBODY</span>
               </div>
-              <div class="text-xs sm:text-sm font-black text-white mt-1 leading-tight">B787-9</div>
+              <div class="my-1.5 h-8 rounded-lg bg-gradient-to-br from-emerald-500/15 to-slate-800/70 flex items-center justify-center text-emerald-300">
+                <i class="fa-solid fa-jet-fighter-up text-base"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white leading-tight">B787-9</div>
               <div class="text-[10px] text-slate-400 mt-0.5 truncate" data-i18n="subB787">Dreamliner heavy</div>
             </button>
           </div>
@@ -177,7 +186,7 @@
       </div>
 
       <!-- Right: Mission & Launch Control Panel -->
-      <div class="lg:col-span-5 lg:ml-auto w-full max-w-md hud-glass rounded-3xl p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="md:col-span-6 lg:col-span-5 md:ml-auto w-full max-w-md hud-glass rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-2xl">
 
         <!-- City Selector -->
         <div class="flex gap-2">
@@ -386,8 +395,21 @@
       <div id="hudRa" class="text-[8px] font-mono-hud text-emerald-300">RA 0</div>
     </div>
 
-    <!-- DESKTOP BOTTOM: FLIGHT GUIDE (LEFT) + ENGINE PANEL (RIGHT) — ZERO OVERLAP! -->
-    <div id="hudTutorialBar" class="hidden md:flex absolute bottom-3 left-3 hud-glass rounded-2xl px-3.5 py-2.5 flex-col gap-1 pointer-events-auto w-[310px] border-orange-400/35 shadow-2xl">
+    <!-- DESKTOP BOTTOM LEFT: LIVE SATELLITE MINIMAP -->
+    <div class="hidden md:block absolute bottom-3 left-3 hud-glass rounded-2xl p-1.5 w-28 h-28 lg:w-32 lg:h-32 overflow-hidden">
+      <div class="relative w-full h-full rounded-xl overflow-hidden bg-slate-900">
+        <img id="minimapImg" src="" alt="Satellite Minimap" class="w-full h-full object-cover opacity-85">
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-1 h-9 bg-white/80 rounded-full shadow"></div>
+        </div>
+        <div id="minimapPlaneDot" class="absolute w-3 h-3 text-orange-400 flex items-center justify-center text-xs transition-all duration-75" style="left:50%; top:55%; transform:translate(-50%,-50%)">
+          ▲
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP BOTTOM: FLIGHT GUIDE (NEXT TO MINIMAP, ZERO OVERLAP!) -->
+    <div id="hudTutorialBar" class="hidden md:flex absolute bottom-3 left-36 lg:left-40 hud-glass rounded-2xl px-3.5 py-2 flex-col gap-1 pointer-events-auto w-[270px] xl:w-[320px] border-orange-400/35 shadow-2xl">
       <div class="flex items-center justify-between text-[10px] font-mono-hud">
         <span id="tutBadge" class="font-black text-orange-400 uppercase">UÇUŞ REHBERİ • 1/4</span>
         <button onclick="skipTutorial()" id="tutSkipBtn" class="text-slate-400 hover:text-white font-semibold">Gizle</button>

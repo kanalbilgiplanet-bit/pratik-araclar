@@ -76,15 +76,15 @@ export const AIRPORTS = {
     name: { tr: 'İstanbul Havalimanı / Boğaz', en: 'Istanbul Airport / Bosphorus' },
     code: 'IST',
     rwyName: '35L',
-    // Exact Istanbul Airport (LTFM / IST) Runway 35L South Threshold — pristine 3600m active runway!
-    lat: 41.2416,
-    lon: 28.7246,
+    // Exact Istanbul Airport (LTFM / IST) Runway 35L centerline (zero buildings!)
+    lat: 41.2440,
+    lon: 28.7285,
     headingDeg: 356.5,
     // Bosphorus Strait: Maiden's Tower -> 15 Temmuz Bridge
     cityLat: 41.0155,
     cityLon: 29.0005,
     cityHeadingDeg: 22,
-    runwayLength: 3600,
+    runwayLength: 3400,
     runwayWidth: 60,
     baseWind: 10
   },

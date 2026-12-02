@@ -77,6 +77,7 @@ export function resetFlightState(state) {
   state.gearAnim = state.gearDown ? 1.0 : 0.0;
   state.autoApproach = false;
   state.rolloutTimer = 0;
+  state.liftoffGrace = 0;
   state.lastCalloutAlt = 999;
   state.atcClimbSent = false;
   state.camOrbitYawDeg = 0;
@@ -126,10 +127,10 @@ export function stepPhysics(state, input, dt, elapsedSec, callbacks) {
     const yawIn = Math.max(-1, Math.min(1, input.yaw));
 
     if (state.onGround) {
-      const massAccel = state.aircraft === 'b787' ? 4.8 : 5.8;
-      const rollingDrag = state.speed * 0.017;
+      const massAccel = state.aircraft === 'b787' ? 6.2 : 7.4;
+      const rollingDrag = state.speed * 0.014;
       const brakeDrag = state.throttle < 0.05 ? 6.5 : 0;
-      const accel = Math.pow(state.engineN1, 1.3) * massAccel - rollingDrag - brakeDrag;
+      const accel = Math.pow(state.engineN1, 1.2) * massAccel - rollingDrag - brakeDrag;
       state.speed = Math.max(0, Math.min(fl.maxSpeed, state.speed + accel * dt));
 
       state.yaw += (yawIn * 0.45 + rollIn * 0.22) * dt;
@@ -139,16 +140,20 @@ export function stepPhysics(state, input, dt, elapsedSec, callbacks) {
       }
       state.roll = THREE.MathUtils.lerp(state.roll, 0, 6 * dt);
 
-      const liftAuth = Math.max(0, Math.min(1, (state.speed - 56) / 14));
-      if (liftAuth > 0.15 && pitchIn > 0.05) {
-        state.pitchVel += (pitchIn * 0.28 * liftAuth - state.pitchVel) * Math.min(1, 3.2 * dt);
+      const liftAuth = Math.max(0, Math.min(1, (state.speed - 52) / 14));
+      if (liftAuth > 0.1 && pitchIn > 0.05) {
+        state.pitchVel += (pitchIn * 0.42 * liftAuth - state.pitchVel) * Math.min(1, 4.0 * dt);
       } else {
         state.pitchVel += (0 - state.pitchVel) * Math.min(1, 4.5 * dt);
       }
-      state.pitch = Math.max(0, Math.min(0.24, state.pitch + state.pitchVel * dt));
+      state.pitch = Math.max(0, Math.min(0.26, state.pitch + state.pitchVel * dt));
 
-      if (state.pitch > 0.08 && state.speed > 62) {
+      // Clean liftoff with positive climb velocity & 2s grace period (NEVER crashes on frame 1!)
+      if (state.pitch > 0.06 && state.speed > 56) {
         state.onGround = false;
+        state.aglM = 1.6;
+        state.velY = Math.max(4.5, Math.sin(state.pitch) * state.speed);
+        state.liftoffGrace = 2.0;
       } else if (pitchIn <= 0.05) {
         state.pitch = THREE.MathUtils.lerp(state.pitch, 0, 3.0 * dt);
       }
@@ -156,9 +161,12 @@ export function stepPhysics(state, input, dt, elapsedSec, callbacks) {
       const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, state.yaw, 0, 'YXZ'));
       state.localX += fwd.x * state.speed * dt;
       state.localZ += fwd.z * state.speed * dt;
-      state.aglM = 0;
-      state.velY = 0;
+      if (state.onGround) {
+        state.aglM = 0;
+        state.velY = 0;
+      }
     } else {
+      if (state.liftoffGrace > 0) state.liftoffGrace = Math.max(0, state.liftoffGrace - dt);
       // ILS CAT III Auto-Approach (İNİŞE GEÇ)
       if (state.autoApproach && state.startMode !== 'free') {
         const onFinalCone = state.localZ > -150 && Math.abs(state.localX) < 1200;
@@ -255,20 +263,22 @@ export function stepPhysics(state, input, dt, elapsedSec, callbacks) {
         transmitAtc(I18N[state.lang].atcMsgs.airborne(), state.lang, state.map, state.muted);
       }
 
-      // Ground / Runway Touchdown Detection
-      if (state.aglM <= 0.35) {
+      // Ground / Runway Touchdown Detection (ONLY when descending & outside liftoff grace!)
+      if (state.aglM <= 0.35 && state.velY < -0.3 && state.liftoffGrace <= 0) {
         if (state.startMode === 'free') {
           state.aglM = 38;
           state.pitch = Math.max(0.05, state.pitch);
         } else {
-          const overRwyX = Math.abs(state.localX) <= (ap.runwayWidth / 2 + 10);
-          const overRwyZ = state.localZ <= 55 && state.localZ >= -(ap.runwayLength + 40);
+          const overRwyX = Math.abs(state.localX) <= (ap.runwayWidth / 2 + 12);
+          const overRwyZ = state.localZ <= 60 && state.localZ >= -(ap.runwayLength + 50);
           if (overRwyX && overRwyZ) {
             handleTouchdown(state, callbacks);
           } else {
             handleCrash(state, I18N[state.lang].crashReasons.offRunway, callbacks);
           }
         }
+      } else if (state.aglM < 0.4 && state.liftoffGrace > 0) {
+        state.aglM = Math.max(0.5, state.aglM);
       }
     }
 
