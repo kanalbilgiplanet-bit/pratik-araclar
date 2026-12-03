@@ -1370,7 +1370,9 @@
         b.classList.toggle('text-slate-300', !is2026);
         b.classList.toggle('border-slate-800', !is2026);
       });
-      
+      populateMonths('2026', 'Aralık 2026');
+    });
+
     // ==========================================
     // TAHLİYE TEŞHİS ROBOTU JS MOTORU
     // ==========================================
@@ -1689,9 +1691,6 @@
 
     // Initial Diagnosis Run
     runDiagnosis();
-
-    populateMonths('2026', 'Aralık 2026');
-    });
 
     // Event Listeners
     attachLiveNumberFormatter(currentRentInput, calculateRent);
