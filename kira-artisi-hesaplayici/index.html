@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
-  <title>Kira Artış Oranı Hesaplayıcı & Kiracı Tahliye Hak Teşhis Robotu (2026 TÜİK TÜFE) | PratikBase</title>
+  <title>Aralık 2026 Kira Artış Oranı Hesaplayıcı (%31,13 TÜİK TÜFE) & Tahliye Robotu | PratikBase</title>
   <meta name="description" content="Resmi TÜİK 12 aylık TÜFE oranına göre yasal kira artışını hesaplayın. 'Ev sahibi beni çıkarabilir mi?' interaktif tahliye teşhis robotu ile yasal haklarınızı ve TBK emsal kararlarını anında öğrenin.">
   <meta name="keywords" content="kira artış oranı hesaplama, ev sahibi kiracıyı çıkarabilir mi, tahliye taahhütnamesi iptali, kira zammı hesaplayıcı, tüik tüfe kira artışı, kiracı hakları 2026, 10 yıllık kiracı tahliye, ihtiyaç nedeniyle tahliye tazminatı, kira tespit davası 5 yıl kuralı">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -194,7 +194,7 @@
     <div class="text-center max-w-3xl mx-auto mb-8">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold mb-3 shadow-sm">
         <i class="fa-solid fa-scale-balanced"></i>
-        <span>TÜİK Ekim 2026 Resmi 12 Aylık TÜFE Kira Artış Tavanı: %31,49</span>
+        <span>TÜİK Aralık 2026 Resmi 12 Aylık TÜFE Kira Artış Tavanı: %31,13</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">
         Kira Artış Oranı & Kiracı Tahliye Hak Rehberi
@@ -296,7 +296,7 @@
               </label>
               <span class="text-xs text-emerald-400 font-medium flex items-center gap-1">
                 <i class="fa-solid fa-circle-check text-xs"></i>
-                <span id="rateLabelInfo">Ekim 2026 (%31,49)</span>
+                <span id="rateLabelInfo">Aralık 2026 (%31,13)</span>
               </span>
             </div>
 
@@ -333,7 +333,7 @@
                     min="0" 
                     max="300" 
                     step="0.01" 
-                    value="31.49" 
+                    value="31.13" 
                     class="w-full pl-3 pr-8 py-3 bg-slate-900 border border-slate-700/80 rounded-xl text-white font-bold text-sm focus:outline-none focus:border-emerald-500 transition disabled:opacity-50 disabled:bg-slate-950"
                     disabled
                   >
@@ -348,7 +348,7 @@
             <div class="flex items-center justify-between mt-2.5 text-[11px]">
               <button type="button" id="selectLatestMonthBtn" class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold transition">
                 <i class="fa-solid fa-sparkles text-xs"></i>
-                <span>En Güncel Oran: Ekim 2026 (%31,49)</span>
+                <span>En Güncel Oran: Aralık 2026 (%31,13)</span>
               </button>
               <span class="text-slate-500 hidden sm:inline">TBK Md. 344 Yasal Tavan</span>
             </div>
@@ -392,11 +392,11 @@
             Ödenecek Yeni Aylık Kira
           </span>
           <div id="newRentDisplay" class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 tracking-tight">
-            24.325,65 ₺
+            24.259,05 ₺
           </div>
           <span class="inline-block mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <i class="fa-solid fa-arrow-trend-up mr-1 text-xs"></i>
-            Zam Oranı: <span id="summaryRateDisplay">%31,49 (Ekim 2026)</span>
+            Zam Oranı: <span id="summaryRateDisplay">%31,13 (Aralık 2026)</span>
           </span>
         </div>
 
@@ -988,7 +988,9 @@
     // TÜİK 12 Aylık Ortalama TÜFE Veri Seti (Resmi Veriler)
     const TUIK_DATA = {
       "2026": [
-        { month: "Ekim 2026", rate: 31.49, tag: "Son Açıklanan Yasal Tavan", isLatest: true },
+        { month: "Aralık 2026", rate: 31.13, tag: "Son Açıklanan Yasal Tavan", isLatest: true },
+        { month: "Kasım 2026", rate: 31.23 },
+        { month: "Ekim 2026", rate: 31.49 },
         { month: "Eylül 2026", rate: 31.79 },
         { month: "Ağustos 2026", rate: 31.90 },
         { month: "Temmuz 2026", rate: 32.03 },
@@ -1167,7 +1169,7 @@
       } else {
         const selectedOption = monthSelect.options[monthSelect.selectedIndex];
         rate = parseFloat(monthSelect.value) || 0;
-        monthName = selectedOption ? (selectedOption.getAttribute('data-month') || 'Ekim 2026') : 'Ekim 2026';
+        monthName = selectedOption ? (selectedOption.getAttribute('data-month') || 'Aralık 2026') : 'Aralık 2026';
         customRateInput.value = rate.toFixed(2);
         rateLabelInfo.textContent = monthName + ' (%' + rate.toFixed(2).replace('.', ',') + ')';
         summaryRateDisplay.textContent = '%' + rate.toFixed(2).replace('.', ',') + ' (' + monthName + ')';
@@ -1581,7 +1583,7 @@
     // Initial Diagnosis Run
     runDiagnosis();
 
-    populateMonths('2026', 'Ekim 2026');
+    populateMonths('2026', 'Aralık 2026');
     });
 
     // Event Listeners
@@ -1647,7 +1649,7 @@
     messagePreview.addEventListener('click', () => triggerCopy(messagePreview.value));
 
     // Initial Run (Default 2026, Ekim)
-    populateMonths('2026', 'Ekim 2026');
+    populateMonths('2026', 'Aralık 2026');
   </script>
   <!-- Realtime Analytics Tracker -->
   <script src="/assets/tracker.js" defer></script>
