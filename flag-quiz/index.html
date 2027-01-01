@@ -1373,18 +1373,24 @@
       const trophyEl = document.getElementById('resultTrophyIcon');
       const titleEl = document.getElementById('txtResultTitle');
       const rankMsgEl = document.getElementById('resultRankMessage');
+      const subEl = document.getElementById('txtResultSubtitle');
+      if (subEl) {
+        subEl.textContent = currentLang === 'TR'
+          ? `İşte ${totalMatchQ} bayrağın refleks karnesi`
+          : `Here is your ${totalMatchQ}-flag reflex report`;
+      }
 
       if (correctCount === totalMatchQ) {
         Sound.victory();
         trophyEl.textContent = '👑';
         titleEl.textContent = currentLang === 'TR' ? `Kusursuz Refleks! ${totalMatchQ}'de ${totalMatchQ}!` : `Flawless Reflex! ${totalMatchQ}/${totalMatchQ}!`;
         rankMsgEl.textContent = currentLang === 'TR' ? `Mükemmel! Bütün ${totalMatchQ} bayrağı hatasız bildin. Global sıralamada zirveye oynuyorsun!` : `Perfect score! All ${totalMatchQ} flags correct!`;
-      } else if (correctCount >= Math.round(TOTAL_QUESTIONS * 0.75)) {
+      } else if (correctCount >= Math.round(totalMatchQ * 0.75)) {
         Sound.victory();
         trophyEl.textContent = '🥇';
         titleEl.textContent = currentLang === 'TR' ? 'Harika Performans!' : 'Amazing Performance!';
         rankMsgEl.textContent = currentLang === 'TR' ? `${correctCount}/${totalMatchQ} doğru harika bir derece! Biraz daha hızlanarak rekoru zorlayabilirsin.` : `${correctCount}/${totalMatchQ} is a great score! Push your speed to top the leaderboard.`;
-      } else if (correctCount >= Math.round(TOTAL_QUESTIONS * 0.45)) {
+      } else if (correctCount >= Math.round(totalMatchQ * 0.45)) {
         trophyEl.textContent = '⚡';
         titleEl.textContent = currentLang === 'TR' ? 'Fena Değil!' : 'Good Effort!';
         rankMsgEl.textContent = currentLang === 'TR' ? `${correctCount}/${totalMatchQ} doğru bildin. Birkaç benzer bayrakta yanıltmacaya düştün, tekrar dene!` : `${correctCount}/${totalMatchQ} correct. Watch out for tricky lookalikes!`;
@@ -1693,6 +1699,8 @@
        7. MULTIPLAYER PARTY ROOMS (2 - 8 PLAYERS IN 1 ROOM)
        ===================================================================== */
     let selectedRoomQuestionCount = 20;
+    let currentRoomQuestionCount = 20;
+    let lastLaunchedRoundId = null;
 
     function openCreateRoomModal() {
       saveNickFromInput();
@@ -1768,12 +1776,15 @@
       currentMatchMode = 'party';
 
       const targetCount = Math.max(10, Math.min(50, customQuestionCount));
+      currentRoomQuestionCount = targetCount;
+      lastLaunchedRoundId = null;
       generateQuizQuestions(targetCount);
 
       const initialRoomData = {
         roomId: code,
         hostToken: myPlayer.token,
         questionCount: targetCount,
+        roundId: 1,
         status: 'waiting', // 'waiting', 'starting', 'in_progress', 'finished'
         createdAt: Date.now(),
         questions: currentQuestions,
@@ -1783,6 +1794,7 @@
             nick: myPlayer.nick,
             isHost: true,
             isReady: true,
+            rematchRequested: false,
             score: 0,
             time: 0,
             currentQ: 0,
@@ -1944,20 +1956,24 @@
     }
 
     function openLobbyView(roomId, isHost) {
+      clearInterval(partyRoomPollInterval);
       switchScreen('lobby');
       document.getElementById('lblRoomCode').textContent = roomId;
       const hostBtn = document.getElementById('btnHostStartMatch');
 
       if (isHost) {
         hostBtn.classList.remove('hidden');
-        document.getElementById('txtLobbyDesc').textContent = 'Arkadaşların gelince "Yarışmayı Başlat" butonuna bas!';
+        document.getElementById('txtLobbyDesc').textContent = currentLang === 'TR'
+          ? `${currentRoomQuestionCount} bayrak • Arkadaşların hazır/rövanş istediğinde "Yarışmayı Başlat" butonuna bas!`
+          : `${currentRoomQuestionCount} flags • Press "Start Match" when players are ready!`;
       } else {
         hostBtn.classList.add('hidden');
-        document.getElementById('txtLobbyDesc').textContent = 'Oda sahibinin yarışmayı başlatması bekleniyor...';
+        document.getElementById('txtLobbyDesc').textContent = currentLang === 'TR'
+          ? `${currentRoomQuestionCount} bayrak • Oda sahibinin yarışmayı başlatması bekleniyor...`
+          : `${currentRoomQuestionCount} flags • Waiting for the host to start the match...`;
       }
 
       // Start Realtime Room Poller
-      clearInterval(partyRoomPollInterval);
       pollPartyRoomState();
       partyRoomPollInterval = setInterval(pollPartyRoomState, 1000);
     }
@@ -1965,16 +1981,35 @@
     async function pollPartyRoomState() {
       if (!currentRoomId) return;
       try {
-        const res = await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json`);
+        const res = await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json?t=${Date.now()}`);
         const room = await res.json();
         if (!room) return;
+
+        // Keep room question count in sync (e.g. 50)
+        if (room.questionCount) {
+          currentRoomQuestionCount = Number(room.questionCount);
+        } else if (room.questions && room.questions.length) {
+          currentRoomQuestionCount = room.questions.length;
+        }
+        const descEl = document.getElementById('txtLobbyDesc');
+        if (descEl) {
+          descEl.textContent = isRoomHost
+            ? (currentLang === 'TR'
+              ? `${currentRoomQuestionCount} bayrak • Oyuncular hazır/rövanş istediğinde "Yarışmayı Başlat" butonuna bas!`
+              : `${currentRoomQuestionCount} flags • Press "Start Match" when players are ready!`)
+            : (currentLang === 'TR'
+              ? `${currentRoomQuestionCount} bayrak • Oda sahibinin yarışmayı başlatması bekleniyor...`
+              : `${currentRoomQuestionCount} flags • Waiting for the host to start the match...`);
+        }
 
         // 1. Render connected players
         const players = Object.values(room.players || {});
         renderLobbyPlayers(players);
 
-        // 2. Check if host launched the match
-        if (room.status === 'starting' && document.getElementById('screenLobby').classList.contains('hidden') === false) {
+        // 2. Check if host launched a NEW round (never re-trigger an old round!)
+        const roundKey = room.roundId || 'r1';
+        if (room.status === 'starting' && roundKey !== lastLaunchedRoundId && !document.getElementById('screenLobby').classList.contains('hidden')) {
+          lastLaunchedRoundId = roundKey;
           launchSynchronizedCountdown(room.questions);
         }
       } catch(e) {}
@@ -1984,7 +2019,10 @@
       const container = document.getElementById('lobbyPlayersList');
       if (!container) return;
 
-      document.getElementById('txtPlayersCount').textContent = `Oyuncular (${players.length})`;
+      const rematchCount = players.filter(p => p.rematchRequested).length;
+      document.getElementById('txtPlayersCount').textContent = rematchCount > 0
+        ? (currentLang === 'TR' ? `Oyuncular (${players.length}) • ${rematchCount} Rövanş Talebi` : `Players (${players.length}) • ${rematchCount} Rematch`)
+        : (currentLang === 'TR' ? `Oyuncular (${players.length})` : `Players (${players.length})`);
       container.innerHTML = '';
 
       players.forEach(p => {
@@ -1992,16 +2030,18 @@
         const row = document.createElement('div');
         row.className = `p-3 rounded-2xl border flex items-center justify-between text-xs font-bold ${isMe ? 'bg-amber-950/40 border-amber-500/50 text-amber-300' : 'bg-pitch-950 border-pitch-700 text-white'}`;
 
+        const statusBadge = p.rematchRequested
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${currentLang === 'TR' ? 'Rövanş İstiyor 🔁' : 'Rematch 🔁'}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">${currentLang === 'TR' ? 'Hazır ✔' : 'Ready ✔'}</span>`;
+
         row.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-lg ${p.isHost ? 'bg-amber-500/20 text-amber-400' : 'bg-pitch-800 text-slate-300'} flex items-center justify-center text-xs shrink-0">
               ${p.isHost ? '👑' : '<i class="fa-solid fa-user"></i>'}
             </span>
-            <span class="truncate">${escapeHtml(p.nick)} ${isMe ? '(Sen)' : ''}</span>
+            <span class="truncate">${escapeHtml(p.nick)} ${isMe ? (currentLang === 'TR' ? '(Sen)' : '(You)') : ''}</span>
           </div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-            Hazır ✔
-          </span>
+          ${statusBadge}
         `;
         container.appendChild(row);
       });
@@ -2010,11 +2050,49 @@
     async function hostStartMatch() {
       if (!isRoomHost || !currentRoomId) return;
       try {
-        await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}/status.json`, {
-          method: 'PUT',
+        // Fetch current players so we cleanly reset everyone's scores for the new round
+        const roomRes = await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json?t=${Date.now()}`);
+        const roomData = await roomRes.json();
+        const qCount = (roomData && roomData.questionCount) ? Number(roomData.questionCount) : currentRoomQuestionCount;
+        currentRoomQuestionCount = Math.max(10, Math.min(50, qCount || 20));
+
+        const isRematch = roomData && roomData.roundId && Number(roomData.roundId) > 0 && Object.values(roomData.players || {}).some(p => p.hasFinished || p.rematchRequested);
+        if (isRematch || !roomData || !roomData.questions || roomData.questions.length !== currentRoomQuestionCount) {
+          generateQuizQuestions(currentRoomQuestionCount);
+        } else {
+          currentQuestions = roomData.questions;
+        }
+
+        const newRoundId = Date.now();
+        const resetPlayers = {};
+        if (roomData && roomData.players) {
+          Object.entries(roomData.players).forEach(([tok, p]) => {
+            resetPlayers[tok] = {
+              ...p,
+              score: 0,
+              time: 0,
+              currentQ: 0,
+              hasFinished: false,
+              rematchRequested: false,
+              isReady: true
+            };
+          });
+        }
+
+        await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json`, {
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify('starting')
+          body: JSON.stringify({
+            status: 'starting',
+            roundId: newRoundId,
+            questionCount: currentRoomQuestionCount,
+            questions: currentQuestions,
+            players: Object.keys(resetPlayers).length ? resetPlayers : undefined
+          })
         });
+
+        lastLaunchedRoundId = newRoundId;
+        launchSynchronizedCountdown(currentQuestions);
       } catch(e) {}
     }
 
@@ -2165,12 +2243,16 @@
         if (idx === 1) medal = '<span class="w-7 text-xl">🥈</span>';
         if (idx === 2) medal = '<span class="w-7 text-xl">🥉</span>';
 
+        const statusText = p.rematchRequested
+          ? `<span class="text-amber-300 font-bold">${currentLang === 'TR' ? 'Rövanş İstiyor 🔁' : 'Wants Rematch 🔁'}</span>`
+          : (p.hasFinished ? (currentLang === 'TR' ? 'Yarışmayı Bitirdi ✔' : 'Finished ✔') : `Soru ${p.currentQ || 0}/${matchTotal}`);
+
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
             ${medal}
             <div class="min-w-0">
               <div class="font-bold text-white truncate">${escapeHtml(p.nick)} ${isMe ? '(Sen)' : ''}</div>
-              <div class="text-[10px] text-slate-400 font-mono">${p.hasFinished ? 'Yarışmayı Bitirdi ✔' : `Soru ${p.currentQ || 0}/${matchTotal}`}</div>
+              <div class="text-[10px] text-slate-400 font-mono">${statusText}</div>
             </div>
           </div>
           <div class="text-right font-mono shrink-0">
@@ -2184,19 +2266,36 @@
 
     async function requestPartyRematch() {
       if (!currentRoomId) return;
-      generateQuizQuestions();
+      clearInterval(partyRoomPollInterval);
 
-      if (isRoomHost) {
-        await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json`, {
+      // Mark this player as requesting a rematch (visible to host & everyone in lobby/podium!)
+      try {
+        await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}/players/${myPlayer.token}.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            status: 'starting',
-            questions: currentQuestions
+            rematchRequested: true,
+            isReady: true
           })
         });
+      } catch(e) {}
+
+      if (isRoomHost) {
+        // Return room to 'waiting' so nobody gets thrown into an old match, and open Lobby for the host!
+        try {
+          await fetch(`${RTDB_BASE_URL}/flag_quiz_rooms/${currentRoomId}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'waiting'
+            })
+          });
+        } catch(e) {}
+        openLobbyView(currentRoomId, true);
+        showToast(currentLang === 'TR' ? 'Oda yeniden açıldı! Oyuncular hazır olunca "Yarışmayı Başlat"a bas.' : 'Room reopened! Press "Start Match" when players are ready.');
       } else {
         openLobbyView(currentRoomId, false);
+        showToast(currentLang === 'TR' ? 'Rövanş talebin gönderildi! Oda sahibinin başlatması bekleniyor...' : 'Rematch request sent! Waiting for the host to start...');
       }
     }
 
@@ -2222,9 +2321,10 @@
           ? `\n🏆 Global İlk 100'de #${lastRecordedRank}. sıradayım!`
           : `\n🏆 Ranked #${lastRecordedRank} in Global Top 100!`;
       }
+      const totalMatchQ = getMatchTotalQuestions();
       const text = currentLang === 'TR'
-        ? `🚩 Flag Blitz'te 20 bayraktan ${correct} tanesini ${totalTime} saniyede bildim!${rankText}\nSen beni geçebilir misin? Hemen oyna: https://pratikbase.com/flag-quiz/`
-        : `🚩 I answered ${correct} out of 20 flags in ${totalTime}s on Flag Blitz!${rankText}\nCan you beat my score? Play now: https://pratikbase.com/flag-quiz/`;
+        ? `🚩 Flag Blitz'te ${totalMatchQ} bayraktan ${correct} tanesini ${totalTime} saniyede bildim!${rankText}\nSen beni geçebilir misin? Hemen oyna: https://pratikbase.com/flag-quiz/`
+        : `🚩 I answered ${correct} out of ${totalMatchQ} flags in ${totalTime}s on Flag Blitz!${rankText}\nCan you beat my score? Play now: https://pratikbase.com/flag-quiz/`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     }
 
