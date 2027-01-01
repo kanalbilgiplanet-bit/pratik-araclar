@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valo IPTV — 100% Free &amp; Ad-Free M3U / Xtream IPTV Player</title>
+  <meta name="description" content="Hardware-accelerated 4K M3U, M3U8 &amp; Xtream Codes IPTV player for iPhone, iPad, Android &amp; Android TV. 100% free, ad-free, Multi-View, PiP, EPG &amp; QR transfer.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0B111E">
+  <meta name="apple-itunes-app" content="app-id=6838056694">
+  <link rel="canonical" href="https://pratikbase.com/valoiptv/">
+
+  <!-- Isolated Valo IPTV SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B111E'/%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23111A2E' stroke='%2338BDF8' stroke-width='3'/%3E%3Cpath d='M25 20.5L45 32L25 43.5V20.5Z' fill='%2338BDF8'/%3E%3C/svg%3E">
+
+  <!-- OpenGraph & Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Valo IPTV">
+  <meta property="og:url" content="https://pratikbase.com/valoiptv/">
+  <meta property="og:title" content="Valo IPTV — 100% Free &amp; Ad-Free M3U / Xtream IPTV Player">
+  <meta property="og:description" content="Hardware-accelerated 4K IPTV player for iPhone, iPad, Android &amp; Android TV. 100% free, zero ads, Multi-View, PiP, VOD, EPG &amp; instant QR playlist transfer.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Valo IPTV — 100% Free &amp; Ad-Free M3U / Xtream IPTV Player">
+  <meta name="twitter:description" content="Hardware-accelerated 4K IPTV player for iPhone, iPad, Android &amp; Android TV. 100% free &amp; ad-free.">
+
+  <!-- Google Rich Results: SoftwareApplication JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Valo IPTV",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "iOS, Android, Android TV",
+    "description": "Hardware-accelerated 4K M3U, M3U8 & Xtream Codes IPTV player for iPhone, iPad, Android & Android TV. 100% free and ad-free.",
+    "url": "https://pratikbase.com/valoiptv/",
+    "downloadUrl": [
+      "https://apps.apple.com/app/id6838056694",
+      "https://play.google.com/store/apps/details?id=com.eymenefe.valoiptv"
+    ],
+    "inLanguage": ["en", "tr", "de", "fr", "es", "it", "pt", "ar"],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0B111E;
+      --card: #111A2E;
+      --card-hover: #15213A;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.28);
+      --heading: #FFFFFF;
+      --text: #94A3B8;
+      --border: rgba(148, 163, 184, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --max-w: 1140px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", "Noto Sans Arabic", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.15), transparent 70%),
+        radial-gradient(circle at 85% 35%, rgba(56, 189, 248, 0.05), transparent 45%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 17, 30, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--heading);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(17, 26, 46, 0.95));
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.16);
+      flex-shrink: 0;
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      position: relative;
+    }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: var(--heading);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .lang-btn:hover,
+    .lang-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .lang-btn svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .lang-chevron {
+      opacity: 0.75;
+      transition: transform 0.2s ease;
+    }
+
+    .lang-btn[aria-expanded="true"] .lang-chevron {
+      transform: rotate(180deg);
+    }
+
+    .lang-menu {
+      position: absolute;
+      inset-inline-end: 0;
+      top: calc(100% + 8px);
+      width: 190px;
+      background: var(--card);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 100;
+    }
+
+    .lang-menu.open {
+      display: grid;
+      gap: 2px;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: start;
+      font-family: inherit;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-option:hover {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--heading);
+    }
+
+    .lang-option.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .lang-code {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.75;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-top: 64px;
+      padding-bottom: 56px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 22px;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .hero h1 {
+      color: var(--heading);
+      font-size: clamp(1.9rem, 4.5vw, 3.25rem);
+      line-height: 1.16;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      max-width: 880px;
+      margin-inline: auto;
+      margin-bottom: 18px;
+    }
+
+    .hero-subtitle {
+      color: var(--text);
+      font-size: clamp(1.02rem, 2.1vw, 1.22rem);
+      max-width: 680px;
+      margin-inline: auto;
+      margin-bottom: 32px;
+    }
+
+    /* Side-by-side Store Buttons */
+    .store-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 235px));
+      justify-content: center;
+      gap: 14px;
+      margin-inline: auto;
+    }
+
+    .store-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: var(--heading);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      min-height: 62px;
+    }
+
+    .store-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--card-hover);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.18);
+    }
+
+    .store-btn-primary {
+      background: linear-gradient(145deg, #13223C, #111A2E);
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+
+    .store-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--heading);
+    }
+
+    .store-copy {
+      display: flex;
+      flex-direction: column;
+      text-align: start;
+      line-height: 1.2;
+    }
+
+    .store-meta {
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .store-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--heading);
+      margin-top: 2px;
+    }
+
+    /* Trust Badges */
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(17, 26, 46, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    .trust-badge svg {
+      color: var(--accent);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Sleek Pure-CSS 4K Multi-View Player Mockup */
+    .player-preview {
+      margin-top: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      max-width: 920px;
+      margin-inline: auto;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .preview-dots span:first-child {
+      background: var(--accent);
+    }
+
+    .preview-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-tag {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.11);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.73rem;
+      letter-spacing: 0.03em;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .preview-screen {
+      position: relative;
+      background: linear-gradient(135deg, #0B111E 0%, #13223D 100%);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 13px;
+      padding: 18px 16px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: start;
+      overflow: hidden;
+    }
+
+    .preview-screen.active-screen {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.11);
+    }
+
+    .screen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .screen-bottom {
+      margin-top: 18px;
+    }
+
+    .screen-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .screen-bar > i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .screen-meta {
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+
+    /* Section Headings */
+    .section {
+      padding-block: 48px;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin-inline: auto;
+      margin-bottom: 34px;
+    }
+
+    .section-header h2 {
+      color: var(--heading);
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    /* 6 Feature Cards Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-border);
+      background: var(--card-hover);
+    }
+
+    .feature-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-card h3 {
+      color: var(--heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .feature-card p {
+      color: var(--text);
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    /* Supported Platforms Strip */
+    .platforms-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+    }
+
+    .platforms-title {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .platform-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      background: rgba(11, 17, 30, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 14px;
+      color: var(--heading);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .platform-item svg {
+      color: var(--accent);
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom CTA */
+    .cta-box {
+      background: linear-gradient(180deg, #132038 0%, var(--card) 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: 24px;
+      padding: 44px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .cta-box h2 {
+      color: var(--heading);
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .cta-box p {
+      color: var(--text);
+      max-width: 600px;
+      margin-inline: auto;
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+
+    /* Mandatory Legal Disclaimer Box */
+    .legal-box {
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .legal-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .legal-content h3 {
+      color: var(--heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .legal-content p {
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Isolated Footer */
+    .footer {
+      margin-top: 36px;
+      border-top: 1px solid var(--border);
+      padding-block: 28px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .footer-link {
+      color: var(--accent);
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    .footer-link:hover {
+      opacity: 0.82;
+      text-decoration: underline;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .platforms-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding-top: 40px;
+        padding-bottom: 36px;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .preview-screen {
+        padding: 13px 12px;
+        min-height: 92px;
+      }
+      .store-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .store-btn {
+        padding: 10px 10px;
+        gap: 8px;
+        min-height: 56px;
+      }
+      .store-icon {
+        width: 23px;
+        height: 23px;
+      }
+      .store-name {
+        font-size: 0.9rem;
+      }
+      .store-meta {
+        font-size: 0.64rem;
+      }
+      .cta-box {
+        padding: 32px 16px;
+      }
+      .legal-box {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 345px) {
+      .store-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header: Isolated Brand + 8-Language Switcher -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" aria-label="Valo IPTV">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M8 5.5L19 12L8 18.5V5.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Valo IPTV</span>
+      </div>
+
+      <div class="lang-switcher" id="langSwitcher">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select Language">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="currentLangLabel">English</span>
+          <svg class="lang-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="listbox" aria-label="Languages">
+          <button type="button" class="lang-option active" role="option" data-lang="en"><span>English</span><span class="lang-code">EN</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="tr"><span>Türkçe</span><span class="lang-code">TR</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="de"><span>Deutsch</span><span class="lang-code">DE</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="fr"><span>Français</span><span class="lang-code">FR</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="es"><span>Español</span><span class="lang-code">ES</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="it"><span>Italiano</span><span class="lang-code">IT</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="pt"><span>Português</span><span class="lang-code">PT</span></button>
+          <button type="button" class="lang-option" role="option" data-lang="ar"><span>العربية</span><span class="lang-code">AR</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span data-i18n="eyebrow">M3U • M3U8 • Xtream Codes • 4K HDR</span>
+        </div>
+
+        <h1 data-i18n="heroTitle">Valo IPTV — 100% Free &amp; Ad-Free M3U / Xtream IPTV Player</h1>
+        <p class="hero-subtitle" data-i18n="heroDesc">Hardware-accelerated 4K player for iPhone, iPad, Android &amp; Android TV</p>
+
+        <!-- Hero Store Download Buttons (Side-by-Side) -->
+        <div class="store-row">
+          <a class="store-btn store-btn-primary" href="https://apps.apple.com/app/id6838056694" target="_blank" rel="noopener noreferrer">
+            <svg class="store-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+            </svg>
+            <span class="store-copy">
+              <span class="store-meta" data-i18n="appStoreSub">iPhone &amp; iPad</span>
+              <span class="store-name">App Store</span>
+            </span>
+          </a>
+
+          <a class="store-btn store-btn-primary" href="https://play.google.com/store/apps/details?id=com.eymenefe.valoiptv" target="_blank" rel="noopener noreferrer">
+            <svg class="store-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.52.23-.995.61-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1.25 1.25 0 0 1 0 2.13l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.802 8.99l-2.303 2.303-8.635-8.635z"/>
+            </svg>
+            <span class="store-copy">
+              <span class="store-meta" data-i18n="playStoreSub">Android &amp; Android TV</span>
+              <span class="store-name">Google Play</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- 4 Trust Badges -->
+        <div class="trust-badges">
+          <span class="trust-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="badgeFree">100% Free</span>
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            <span data-i18n="badgeNoAds">No Ads</span>
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+            <span data-i18n="badgeLangs">8 Languages</span>
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="badgePrivacy">Privacy First</span>
+          </span>
+        </div>
+
+        <!-- Lightweight Multi-View 4K Interface Illustration -->
+        <div class="player-preview" aria-hidden="true">
+          <div class="preview-bar">
+            <div class="preview-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="preview-tags">
+              <span class="preview-tag">4K UHD • 60 FPS</span>
+              <span class="preview-tag">Dolby AC-3 / DTS</span>
+              <span class="preview-tag" data-i18n="previewMulti">Multi-View 4x</span>
+            </div>
+          </div>
+          <div class="preview-grid">
+            <div class="preview-screen active-screen">
+              <div class="screen-top">
+                <span>CH 01 • UHD HDR</span>
+                <span class="live-pill">LIVE</span>
+              </div>
+              <div class="screen-bottom">
+                <div class="screen-meta">HEVC • 3840×2160 • E-AC-3</div>
+                <div class="screen-bar"><i style="width: 72%"></i></div>
+              </div>
+            </div>
+            <div class="preview-screen">
+              <div class="screen-top">
+                <span>CH 02 • FHD 60p</span>
+                <span class="live-pill">LIVE</span>
+              </div>
+              <div class="screen-bottom">
+                <div class="screen-meta">H.264 • 1920×1080 • AAC</div>
+                <div class="screen-bar"><i style="width: 54%"></i></div>
+              </div>
+            </div>
+            <div class="preview-screen">
+              <div class="screen-top">
+                <span>VOD • 4K Cinema</span>
+                <span class="live-pill">IMDb 8.7</span>
+              </div>
+              <div class="screen-bottom">
+                <div class="screen-meta">DTS-HD • Subtitles</div>
+                <div class="screen-bar"><i style="width: 38%"></i></div>
+              </div>
+            </div>
+            <div class="preview-screen">
+              <div class="screen-top">
+                <span>CH 04 • Catch-Up</span>
+                <span class="live-pill">EPG</span>
+              </div>
+              <div class="screen-bottom">
+                <div class="screen-meta">PiP Ready • D-Pad UI</div>
+                <div class="screen-bar"><i style="width: 86%"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Feature Cards Section -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="featuresHeading">Built for Pure Speed &amp; Zero Clutter</h2>
+          <p data-i18n="featuresSub">Everything you need in a modern M3U &amp; Xtream Codes player — completely free.</p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Card 1 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f1Title">100% Free &amp; Ad-Free</h3>
+            <p data-i18n="f1Desc">No hidden subscriptions, video ads, or pop-ups; your data stays strictly on your device.</p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+                <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+                <line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/>
+                <line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f2Title">Hardware-Accelerated 4K Engine</h3>
+            <p data-i18n="f2Desc">Ultra-smooth playback powered by Media3 ExoPlayer &amp; FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).</p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="13" width="8" height="8" rx="1.5"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f3Title">Multi-View &amp; PiP</h3>
+            <p data-i18n="f3Desc">Watch 2 or 4 live channels simultaneously plus seamless floating Picture-in-Picture playback.</p>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
+                <line x1="7" y1="2" x2="7" y2="22"/>
+                <line x1="17" y1="2" x2="17" y2="22"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f4Title">Movies &amp; Series (VOD) Library</h3>
+            <p data-i18n="f4Desc">Instant lag-free search, IMDb ratings, resume where you left off, and category pinning (Pin).</p>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <line x1="8" y1="22" x2="16" y2="22"/>
+                <path d="M9 10h2v2H9z"/><path d="M13 10h2v2h-2z"/><path d="M9 14h6"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f5Title">Android TV &amp; QR Playlist Transfer</h3>
+            <p data-i18n="f5Desc">TV remote (D-pad) optimized interface and phone-to-TV M3U/Xtream transfer in seconds via QR code.</p>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f6Title">EPG, Catch-Up &amp; Parental Lock</h3>
+            <p data-i18n="f6Desc">Live TV program guide, archive catch-up rewind, and PIN-protected category parental control.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Platforms Strip -->
+    <section class="section">
+      <div class="container">
+        <div class="platforms-wrap">
+          <div class="platforms-title" data-i18n="platformsTitle">Supported Platforms</div>
+          <div class="platforms-grid">
+            <div class="platform-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span data-i18n="platIphone">iPhone</span>
+            </div>
+            <div class="platform-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span data-i18n="platIpad">iPad</span>
+            </div>
+            <div class="platform-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 6h4"/></svg>
+              <span data-i18n="platAndroid">Android</span>
+            </div>
+            <div class="platform-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+              <span data-i18n="platTv">Android TV / Google TV</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Official Download CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-box">
+          <h2 data-i18n="ctaTitle">Download Valo IPTV Now</h2>
+          <p data-i18n="ctaDesc">Experience smooth 4K playback on your phone, tablet, or living room TV — 100% free and ad-free.</p>
+
+          <div class="store-row">
+            <a class="store-btn store-btn-primary" href="https://apps.apple.com/app/id6838056694" target="_blank" rel="noopener noreferrer">
+              <svg class="store-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+              </svg>
+              <span class="store-copy">
+                <span class="store-meta" data-i18n="appStoreSub">iPhone &amp; iPad</span>
+                <span class="store-name">App Store</span>
+              </span>
+            </a>
+
+            <a class="store-btn store-btn-primary" href="https://play.google.com/store/apps/details?id=com.eymenefe.valoiptv" target="_blank" rel="noopener noreferrer">
+              <svg class="store-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.52.23-.995.61-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1.25 1.25 0 0 1 0 2.13l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.802 8.99l-2.303 2.303-8.635-8.635z"/>
+              </svg>
+              <span class="store-copy">
+                <span class="store-meta" data-i18n="playStoreSub">Android &amp; Android TV</span>
+                <span class="store-name">Google Play</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mandatory Legal Disclaimer Box -->
+    <section class="section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="legal-box" role="note">
+          <div class="legal-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="legal-content">
+            <h3 data-i18n="legalTitle">Legal Disclaimer</h3>
+            <p data-i18n="legalText">Valo IPTV is an independent media player. It does not host, provide, or distribute any TV channels, movies, series, or playlists. Users must add their own legal M3U, M3U8, or Xtream Codes playlists.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Strictly Isolated Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© Valo IPTV</span>
+      <a class="footer-link" href="https://kanalbilgiplanet-bit.github.io/valo-iptv/" target="_blank" rel="noopener noreferrer" data-i18n="privacyPolicy">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'valoiptv_lang';
+      var SUPPORTED = ['en', 'tr', 'de', 'fr', 'es', 'it', 'pt', 'ar'];
+
+      var LANG_NAMES = {
+        en: 'English',
+        tr: 'Türkçe',
+        de: 'Deutsch',
+        fr: 'Français',
+        es: 'Español',
+        it: 'Italiano',
+        pt: 'Português',
+        ar: 'العربية'
+      };
+
+      var I18N = {
+        en: {
+          pageTitle: 'Valo IPTV — 100% Free & Ad-Free M3U / Xtream IPTV Player',
+          metaDesc: 'Hardware-accelerated 4K M3U, M3U8 & Xtream Codes IPTV player for iPhone, iPad, Android & Android TV. 100% free, ad-free, Multi-View, PiP, EPG & QR transfer.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — 100% Free & Ad-Free M3U / Xtream IPTV Player',
+          heroDesc: 'Hardware-accelerated 4K player for iPhone, iPad, Android & Android TV',
+          appStoreSub: 'iPhone & iPad',
+          playStoreSub: 'Android & Android TV',
+          badgeFree: '100% Free',
+          badgeNoAds: 'No Ads',
+          badgeLangs: '8 Languages',
+          badgePrivacy: 'Privacy First',
+          previewMulti: 'Multi-View 4x',
+          featuresHeading: 'Built for Pure Speed & Zero Clutter',
+          featuresSub: 'Everything you need in a modern M3U & Xtream Codes player — completely free.',
+          f1Title: '100% Free & Ad-Free',
+          f1Desc: 'No hidden subscriptions, video ads, or pop-ups; your data stays strictly on your device.',
+          f2Title: 'Hardware-Accelerated 4K Engine',
+          f2Desc: 'Ultra-smooth playback powered by Media3 ExoPlayer & FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multi-View & PiP',
+          f3Desc: 'Watch 2 or 4 live channels simultaneously plus seamless floating Picture-in-Picture playback.',
+          f4Title: 'Movies & Series (VOD) Library',
+          f4Desc: 'Instant lag-free search, IMDb ratings, resume where you left off, and category pinning (Pin).',
+          f5Title: 'Android TV & QR Playlist Transfer',
+          f5Desc: 'TV remote (D-pad) friendly interface and phone-to-TV M3U/Xtream transfer in seconds via QR code.',
+          f6Title: 'EPG, Catch-Up & Parental Lock',
+          f6Desc: 'Live TV program guide, archive catch-up rewind, and PIN-protected category parental control.',
+          platformsTitle: 'Supported Platforms',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Download Valo IPTV Now',
+          ctaDesc: 'Experience smooth 4K playback on your phone, tablet, or living room TV — 100% free and ad-free.',
+          legalTitle: 'Legal Disclaimer',
+          legalText: 'Valo IPTV is an independent media player. It does not host, provide, or distribute any TV channels, movies, series, or playlists. Users must add their own legal M3U, M3U8, or Xtream Codes playlists.',
+          privacyPolicy: 'Privacy Policy'
+        },
+        tr: {
+          pageTitle: 'Valo IPTV — %100 Ücretsiz & Reklamsız M3U / Xtream IPTV Oynatıcı',
+          metaDesc: 'iPhone, iPad, Android ve Android TV için donanım hızlandırmalı 4K M3U, M3U8 ve Xtream Codes IPTV oynatıcı. %100 ücretsiz, reklamsız, Çoklu Ekran, PiP, EPG ve QR aktarım.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — %100 Ücretsiz & Reklamsız M3U / Xtream IPTV Oynatıcı',
+          heroDesc: 'iPhone, iPad, Android & Android TV için donanım hızlandırmalı 4K oynatıcı',
+          appStoreSub: 'iPhone & iPad',
+          playStoreSub: 'Android & Android TV',
+          badgeFree: '%100 Ücretsiz',
+          badgeNoAds: 'Reklamsız',
+          badgeLangs: '8 Dil Desteği',
+          badgePrivacy: 'Önce Gizlilik',
+          previewMulti: 'Çoklu Ekran 4x',
+          featuresHeading: 'Maksimum Hız ve Saf Deneyim İçin Tasarlandı',
+          featuresSub: 'Modern bir M3U ve Xtream Codes medya oynatıcıda aradığınız tüm özellikler — tamamen ücretsiz.',
+          f1Title: '%100 Ücretsiz & Reklamsız',
+          f1Desc: 'Gizli abonelik, video reklamı veya pop-up yok; veriler yalnızca cihazınızda kalır.',
+          f2Title: 'Donanım Hızlandırmalı 4K Motor',
+          f2Desc: 'Media3 ExoPlayer & FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2) ile akıcı oynatma.',
+          f3Title: 'Çoklu Ekran (Multi-View) & PiP',
+          f3Desc: 'Aynı anda 2 veya 4 canlı kanal izleme + yüzen pencerede (Picture-in-Picture) oynatma.',
+          f4Title: 'Film & Dizi (VOD) Kütüphanesi',
+          f4Desc: 'Anlık takılmasız arama, IMDb puanları, kaldığın yerden devam etme ve kategori sabitleme (Pin).',
+          f5Title: 'Android TV & QR Liste Aktarımı',
+          f5Desc: 'TV kumandası (D-pad) uyumlu arayüz ve telefondan TV\'ye QR kod ile saniyeler içinde M3U/Xtream aktarımı.',
+          f6Title: 'EPG, Catch-Up & Ebeveyn Kilidi',
+          f6Desc: 'Canlı yayın akışı, arşivden geri sarma ve PIN ile kategori koruma.',
+          platformsTitle: 'Desteklenen Platformlar',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Valo IPTV\'yi Hemen İndirin',
+          ctaDesc: 'Telefon, tablet ve televizyonunuzda akıcı 4K oynatma deneyimini %100 ücretsiz ve reklamsız yaşayın.',
+          legalTitle: 'Yasal Uyarı',
+          legalText: 'Valo IPTV bağımsız bir medya oynatıcıdır. Herhangi bir TV kanalı, film, dizi veya oynatma listesi barındırmaz, sağlamaz veya dağıtmaz. Kullanıcılar kendi yasal M3U, M3U8 veya Xtream Codes listelerini eklemelidir.',
+          privacyPolicy: 'Gizlilik Politikası'
+        },
+        de: {
+          pageTitle: 'Valo IPTV — 100 % kostenloser & werbefreier M3U / Xtream IPTV Player',
+          metaDesc: 'Hardwarebeschleunigter 4K M3U-, M3U8- & Xtream-Codes-IPTV-Player für iPhone, iPad, Android & Android TV. 100 % kostenlos, werbefrei, Multi-View, PiP, EPG & QR-Transfer.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — 100 % kostenloser & werbefreier M3U / Xtream IPTV Player',
+          heroDesc: 'Hardwarebeschleunigter 4K-Player für iPhone, iPad, Android & Android TV',
+          appStoreSub: 'iPhone & iPad',
+          playStoreSub: 'Android & Android TV',
+          badgeFree: '100 % Kostenlos',
+          badgeNoAds: 'Keine Werbung',
+          badgeLangs: '8 Sprachen',
+          badgePrivacy: 'Datenschutz zuerst',
+          previewMulti: 'Multi-View 4x',
+          featuresHeading: 'Maximale Leistung ohne Ablenkung',
+          featuresSub: 'Alles, was Sie von einem modernen M3U- & Xtream-Codes-Player erwarten — komplett kostenlos.',
+          f1Title: '100 % Kostenlos & Werbefrei',
+          f1Desc: 'Keine versteckten Abos, Videowerbung oder Pop-ups; Ihre Daten bleiben ausschließlich auf Ihrem Gerät.',
+          f2Title: 'Hardwarebeschleunigte 4K-Engine',
+          f2Desc: 'Flüssige Wiedergabe dank Media3 ExoPlayer & FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multi-View & Bild-in-Bild (PiP)',
+          f3Desc: '2 oder 4 Live-Kanäle gleichzeitig ansehen + Wiedergabe im schwebenden Bild-in-Bild-Fenster.',
+          f4Title: 'Film- & Serien-Mediathek (VOD)',
+          f4Desc: 'Verzögerungsfreie Sofortsuche, IMDb-Bewertungen, nahtloses Weiterschauen und Kategorien anheften (Pin).',
+          f5Title: 'Android TV & QR-Listenübertragung',
+          f5Desc: 'Für TV-Fernbedienungen (D-Pad) optimierte Oberfläche und M3U/Xtream-Transfer per QR-Code in Sekunden.',
+          f6Title: 'EPG, Catch-Up & Kindersicherung',
+          f6Desc: 'Live-TV-Programmführer, Archiv-Rückspulfunktion (Catch-Up) und PIN-geschützte Kategorien.',
+          platformsTitle: 'Unterstützte Plattformen',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Valo IPTV jetzt herunterladen',
+          ctaDesc: 'Erleben Sie flüssige 4K-Wiedergabe auf Smartphone, Tablet oder Fernseher — 100 % kostenlos und werbefrei.',
+          legalTitle: 'Rechtlicher Hinweis',
+          legalText: 'Valo IPTV ist ein unabhängiger Mediaplayer. Die App hostet, liefert oder verbreitet keinerlei TV-Sender, Filme, Serien oder Wiedergabelisten. Nutzer müssen ihre eigenen legalen M3U-, M3U8- oder Xtream-Codes-Listen hinzufügen.',
+          privacyPolicy: 'Datenschutzerklärung'
+        },
+        fr: {
+          pageTitle: 'Valo IPTV — Lecteur IPTV M3U / Xtream 100 % Gratuit & Sans Publicité',
+          metaDesc: 'Lecteur IPTV 4K avec accélération matérielle pour M3U, M3U8 et Xtream Codes sur iPhone, iPad, Android et Android TV. 100 % gratuit, sans pub, Multi-View, PiP, EPG et QR.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — Lecteur IPTV M3U / Xtream 100 % Gratuit & Sans Pub',
+          heroDesc: 'Lecteur 4K avec accélération matérielle pour iPhone, iPad, Android & Android TV',
+          appStoreSub: 'iPhone & iPad',
+          playStoreSub: 'Android & Android TV',
+          badgeFree: '100 % Gratuit',
+          badgeNoAds: 'Sans Publicité',
+          badgeLangs: '8 Langues',
+          badgePrivacy: 'Confidentialité Totale',
+          previewMulti: 'Multi-Écran 4x',
+          featuresHeading: 'Conçu pour la Fluidité et la Simplicité',
+          featuresSub: 'Tout ce dont vous avez besoin dans un lecteur M3U & Xtream Codes moderne — entièrement gratuit.',
+          f1Title: '100 % Gratuit & Sans Publicité',
+          f1Desc: 'Aucun abonnement caché, aucune publicité vidéo ni pop-up ; vos données restent uniquement sur votre appareil.',
+          f2Title: 'Moteur 4K à Accélération Matérielle',
+          f2Desc: 'Lecture ultra-fluide propulsée par Media3 ExoPlayer & FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multi-Écran (Multi-View) & PiP',
+          f3Desc: 'Regardez 2 ou 4 chaînes en direct simultanément + lecture en fenêtre flottante (Picture-in-Picture).',
+          f4Title: 'Bibliothèque Films & Séries (VOD)',
+          f4Desc: 'Recherche instantanée sans latence, notes IMDb, reprise de lecture et épinglage de catégories (Pin).',
+          f5Title: 'Android TV & Transfert par QR Code',
+          f5Desc: 'Interface adaptée à la télécommande TV (D-pad) et transfert M3U/Xtream du téléphone vers la TV en quelques secondes.',
+          f6Title: 'EPG, Replay (Catch-Up) & Contrôle Parental',
+          f6Desc: 'Guide TV en direct, retour en arrière sur les archives et verrouillage des catégories par code PIN.',
+          platformsTitle: 'Plateformes Compatibles',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Téléchargez Valo IPTV Maintenant',
+          ctaDesc: 'Profitez d\'une lecture 4K fluide sur téléphone, tablette ou téléviseur — 100 % gratuit et sans publicité.',
+          legalTitle: 'Mentions Légales',
+          legalText: 'Valo IPTV est un lecteur multimédia indépendant. Il n\'héberge, ne fournit ni ne distribue aucune chaîne TV, film, série ou liste de lecture. Les utilisateurs doivent ajouter leurs propres listes légales M3U, M3U8 ou Xtream Codes.',
+          privacyPolicy: 'Politique de Confidentialité'
+        },
+        es: {
+          pageTitle: 'Valo IPTV — Reproductor IPTV M3U / Xtream 100% Gratis y Sin Anuncios',
+          metaDesc: 'Reproductor IPTV 4K con aceleración por hardware para M3U, M3U8 y Xtream Codes en iPhone, iPad, Android y Android TV. 100% gratis, sin anuncios, Multi-View, PiP, EPG y QR.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — Reproductor IPTV M3U / Xtream 100% Gratis y Sin Anuncios',
+          heroDesc: 'Reproductor 4K con aceleración por hardware para iPhone, iPad, Android y Android TV',
+          appStoreSub: 'iPhone y iPad',
+          playStoreSub: 'Android y Android TV',
+          badgeFree: '100% Gratis',
+          badgeNoAds: 'Sin Anuncios',
+          badgeLangs: '8 Idiomas',
+          badgePrivacy: 'Privacidad Primero',
+          previewMulti: 'Multipantalla 4x',
+          featuresHeading: 'Máxima Velocidad, Cero Distracciones',
+          featuresSub: 'Todo lo que necesitas en un reproductor moderno de M3U y Xtream Codes — totalmente gratis.',
+          f1Title: '100% Gratis y Sin Anuncios',
+          f1Desc: 'Sin suscripciones ocultas, anuncios de vídeo ni ventanas emergentes; tus datos permanecen solo en tu dispositivo.',
+          f2Title: 'Motor 4K con Aceleración por Hardware',
+          f2Desc: 'Reproducción fluida con Media3 ExoPlayer y FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multipantalla (Multi-View) y PiP',
+          f3Desc: 'Mira 2 o 4 canales en vivo al mismo tiempo + reproducción en ventana flotante (Picture-in-Picture).',
+          f4Title: 'Biblioteca de Películas y Series (VOD)',
+          f4Desc: 'Búsqueda instantánea sin cortes, puntuaciones IMDb, continuar viendo y fijación de categorías (Pin).',
+          f5Title: 'Android TV y Transferencia por QR',
+          f5Desc: 'Interfaz optimizada para mando de TV (D-pad) y envío de listas M3U/Xtream del móvil al TV en segundos vía QR.',
+          f6Title: 'EPG, Catch-Up y Control Parental',
+          f6Desc: 'Guía de programación en vivo, rebobinado de archivo (Catch-Up) y protección de categorías con PIN.',
+          platformsTitle: 'Plataformas Compatibles',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Descarga Valo IPTV Ahora',
+          ctaDesc: 'Disfruta de reproducción 4K fluida en tu móvil, tablet o televisor — 100% gratis y sin anuncios.',
+          legalTitle: 'Aviso Legal',
+          legalText: 'Valo IPTV es un reproductor multimedia independiente. No aloja, proporciona ni distribuye canales de TV, películas, series ni listas de reproducción. Los usuarios deben añadir sus propias listas legales M3U, M3U8 o Xtream Codes.',
+          privacyPolicy: 'Política de Privacidad'
+        },
+        it: {
+          pageTitle: 'Valo IPTV — Lettore IPTV M3U / Xtream 100% Gratuito e Senza Pubblicità',
+          metaDesc: 'Lettore IPTV 4K con accelerazione hardware per M3U, M3U8 e Xtream Codes su iPhone, iPad, Android e Android TV. 100% gratis, senza pubblicità, Multi-View, PiP, EPG e QR.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — Lettore IPTV M3U / Xtream 100% Gratuito e Senza Pubblicità',
+          heroDesc: 'Lettore 4K con accelerazione hardware per iPhone, iPad, Android e Android TV',
+          appStoreSub: 'iPhone e iPad',
+          playStoreSub: 'Android e Android TV',
+          badgeFree: '100% Gratuito',
+          badgeNoAds: 'Senza Pubblicità',
+          badgeLangs: '8 Lingue',
+          badgePrivacy: 'Privacy al Primo Posto',
+          previewMulti: 'Multi-View 4x',
+          featuresHeading: 'Progettato per Prestazioni Pure',
+          featuresSub: 'Tutto ciò che cerchi in un moderno lettore M3U e Xtream Codes — completamente gratuito.',
+          f1Title: '100% Gratuito e Senza Pubblicità',
+          f1Desc: 'Nessun abbonamento nascosto, video pubblicitari o pop-up; i tuoi dati restano esclusivamente sul tuo dispositivo.',
+          f2Title: 'Motore 4K con Accelerazione Hardware',
+          f2Desc: 'Riproduzione fluida grazie a Media3 ExoPlayer e FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multi-Schermo (Multi-View) e PiP',
+          f3Desc: 'Guarda 2 o 4 canali live contemporaneamente + riproduzione in finestra flottante (Picture-in-Picture).',
+          f4Title: 'Libreria Film e Serie (VOD)',
+          f4Desc: 'Ricerca istantanea senza rallentamenti, valutazioni IMDb, ripresa della visione e categorie fissate (Pin).',
+          f5Title: 'Android TV e Trasferimento Lista via QR',
+          f5Desc: 'Interfaccia ottimizzata per telecomando TV (D-pad) e trasferimento M3U/Xtream da telefono a TV in pochi secondi.',
+          f6Title: 'EPG, Catch-Up e Parental Control',
+          f6Desc: 'Guida TV in diretta, riavvolgimento archivio (Catch-Up) e blocco categorie tramite codice PIN.',
+          platformsTitle: 'Piattaforme Supportate',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Scarica Subito Valo IPTV',
+          ctaDesc: 'Goditi una riproduzione 4K fluida su smartphone, tablet o TV — 100% gratis e senza pubblicità.',
+          legalTitle: 'Avviso Legale',
+          legalText: 'Valo IPTV è un lettore multimediale indipendente. Non ospita, fornisce né distribuisce alcun canale TV, film, serie o playlist. Gli utenti devono aggiungere le proprie playlist legali M3U, M3U8 o Xtream Codes.',
+          privacyPolicy: 'Informativa sulla Privacy'
+        },
+        pt: {
+          pageTitle: 'Valo IPTV — Player IPTV M3U / Xtream 100% Grátis e Sem Anúncios',
+          metaDesc: 'Player IPTV 4K com aceleração de hardware para M3U, M3U8 e Xtream Codes no iPhone, iPad, Android e Android TV. 100% grátis, sem anúncios, Multi-View, PiP, EPG e QR.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — Player IPTV M3U / Xtream 100% Grátis e Sem Anúncios',
+          heroDesc: 'Player 4K com aceleração de hardware para iPhone, iPad, Android e Android TV',
+          appStoreSub: 'iPhone e iPad',
+          playStoreSub: 'Android e Android TV',
+          badgeFree: '100% Grátis',
+          badgeNoAds: 'Sem Anúncios',
+          badgeLangs: '8 Idiomas',
+          badgePrivacy: 'Privacidade em 1º Lugar',
+          previewMulti: 'Multitela 4x',
+          featuresHeading: 'Velocidade Máxima e Zero Poluição Visual',
+          featuresSub: 'Tudo o que você precisa em um player moderno de M3U e Xtream Codes — totalmente gratuito.',
+          f1Title: '100% Grátis e Sem Anúncios',
+          f1Desc: 'Sem assinaturas ocultas, anúncios em vídeo ou pop-ups; seus dados permanecem apenas no seu dispositivo.',
+          f2Title: 'Motor 4K com Aceleração de Hardware',
+          f2Desc: 'Reprodução fluida com Media3 ExoPlayer e FFmpeg (Dolby AC-3, E-AC-3, DTS, MP2).',
+          f3Title: 'Multitela (Multi-View) e PiP',
+          f3Desc: 'Assista a 2 ou 4 canais ao vivo simultaneamente + reprodução em janela flutuante (Picture-in-Picture).',
+          f4Title: 'Biblioteca de Filmes e Séries (VOD)',
+          f4Desc: 'Busca instantânea sem travamentos, notas IMDb, continuar de onde parou e fixação de categorias (Pin).',
+          f5Title: 'Android TV e Transferência via QR Code',
+          f5Desc: 'Interface compatível com controle remoto de TV (D-pad) e envio de M3U/Xtream do celular para a TV em segundos.',
+          f6Title: 'EPG, Catch-Up e Controle Parental',
+          f6Desc: 'Guia de programação ao vivo, gravação/arquivo (Catch-Up) e proteção de categorias com senha PIN.',
+          platformsTitle: 'Plataformas Suportadas',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'Baixe o Valo IPTV Agora',
+          ctaDesc: 'Tenha reprodução 4K fluida no celular, tablet ou TV — 100% grátis e livre de anúncios.',
+          legalTitle: 'Aviso Legal',
+          legalText: 'O Valo IPTV é um reprodutor de mídia independente. Ele não hospeda, fornece nem distribui canais de TV, filmes, séries ou listas de reprodução. Os usuários devem adicionar suas próprias listas legais M3U, M3U8 ou Xtream Codes.',
+          privacyPolicy: 'Política de Privacidade'
+        },
+        ar: {
+          pageTitle: 'Valo IPTV — مشغل IPTV مجاني 100% وبدون إعلانات لملفات M3U / Xtream',
+          metaDesc: 'مشغل IPTV بدقة 4K مع تسريع العتاد لـ iPhone و iPad و Android و Android TV. مجاني 100%، بدون إعلانات، شاشات متعددة، صورة داخل صورة، دليل البرامج ونقل عبر QR.',
+          eyebrow: 'M3U • M3U8 • Xtream Codes • 4K HDR',
+          heroTitle: 'Valo IPTV — مشغل IPTV مجاني 100% وبدون إعلانات لـ M3U / Xtream',
+          heroDesc: 'مشغل 4K بتسريع العتاد لأجهزة iPhone و iPad و Android و Android TV',
+          appStoreSub: 'iPhone و iPad',
+          playStoreSub: 'Android و Android TV',
+          badgeFree: 'مجاني 100%',
+          badgeNoAds: 'بدون إعلانات',
+          badgeLangs: '8 لغات',
+          badgePrivacy: 'الخصوصية أولاً',
+          previewMulti: 'عرض متعدد 4x',
+          featuresHeading: 'مصمم لأقصى سرعة وتجربة خالية من الإزعاج',
+          featuresSub: 'كل ما تحتاجه في مشغل M3U و Xtream Codes عصري — مجاناً بالكامل.',
+          f1Title: 'مجاني 100% وبدون إعلانات',
+          f1Desc: 'لا اشتراكات مخفية أو إعلانات فيديو أو نوافذ منبثقة؛ تبقى بياناتك على جهازك فقط.',
+          f2Title: 'محرك 4K مع تسريع العتاد',
+          f2Desc: 'تشغيل فائق السلاسة عبر Media3 ExoPlayer و FFmpeg (يدعم Dolby AC-3 و E-AC-3 و DTS و MP2).',
+          f3Title: 'الشاشات المتعددة (Multi-View) و PiP',
+          f3Desc: 'مشاهدة قناتين أو 4 قنوات مباشرة في نفس الوقت + وضع الصورة داخل صورة (Picture-in-Picture).',
+          f4Title: 'مكتبة الأفلام والمسلسلات (VOD)',
+          f4Desc: 'بحث فوري بدون تقطيع، تقييمات IMDb، متابعة المشاهدة من حيث توقفت وتثبيت الفئات المفضلة (Pin).',
+          f5Title: 'دعم Android TV والنقل السريع عبر QR',
+          f5Desc: 'واجهة متوافقة مع ريموت التلفزيون (D-pad) ونقل قوائم M3U/Xtream من الهاتف للتلفزيون في ثوانٍ برمز QR.',
+          f6Title: 'دليل البرامج EPG والإعادة والرقابة الأبوية',
+          f6Desc: 'دليل البث المباشر، إرجاع البرامج من الأرشيف (Catch-Up) وحماية الفئات برمز سري PIN.',
+          platformsTitle: 'المنصات المدعومة',
+          platIphone: 'iPhone',
+          platIpad: 'iPad',
+          platAndroid: 'Android',
+          platTv: 'Android TV / Google TV',
+          ctaTitle: 'حمّل تطبيق Valo IPTV الآن',
+          ctaDesc: 'استمتع بتشغيل 4K سلس على هاتفك أو جهازك اللوحي أو تلفزيونك — مجاناً 100% وبدون أي إعلانات.',
+          legalTitle: 'إخلاء مسؤولية قانوني',
+          legalText: 'تطبيق Valo IPTV هو مشغل وسائط مستقل تماماً. لا يستضيف التطبيق ولا يوفر ولا يوزع أي قنوات تلفزيونية أو أفلام أو مسلسلات أو قوائم تشغيل. يجب على المستخدمين إضافة قوائم M3U أو M3U8 أو Xtream Codes القانونية الخاصة بهم.',
+          privacyPolicy: 'سياسة الخصوصية'
+        }
+      };
+
+      function normalizeLang(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        var shortCode = raw.trim().toLowerCase().split(/[-_]/)[0];
+        return SUPPORTED.indexOf(shortCode) !== -1 ? shortCode : null;
+      }
+
+      function detectInitialLang() {
+        try {
+          var saved = normalizeLang(localStorage.getItem(STORAGE_KEY));
+          if (saved) return saved;
+        } catch (e) {}
+
+        var navList = (navigator.languages && navigator.languages.length)
+          ? navigator.languages
+          : [navigator.language || navigator.userLanguage || 'en'];
+
+        for (var i = 0; i < navList.length; i++) {
+          var matched = normalizeLang(navList[i]);
+          if (matched) return matched;
+        }
+        return 'en';
+      }
+
+      function applyLanguage(lang, persist) {
+        var code = SUPPORTED.indexOf(lang) !== -1 ? lang : 'en';
+        var dict = I18N[code] || I18N.en;
+
+        document.documentElement.lang = code;
+        document.documentElement.dir = (code === 'ar') ? 'rtl' : 'ltr';
+        document.title = dict.pageTitle;
+
+        var metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc && dict.metaDesc) {
+          metaDesc.setAttribute('content', dict.metaDesc);
+        }
+
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute('data-i18n');
+          if (dict[key]) {
+            nodes[i].textContent = dict[key];
+          }
+        }
+
+        var label = document.getElementById('currentLangLabel');
+        if (label) {
+          label.textContent = LANG_NAMES[code];
+        }
+
+        var options = document.querySelectorAll('.lang-option');
+        for (var j = 0; j < options.length; j++) {
+          var isCurrent = options[j].getAttribute('data-lang') === code;
+          options[j].classList.toggle('active', isCurrent);
+          options[j].setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        }
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEY, code);
+          } catch (e) {}
+        }
+      }
+
+      var btn = document.getElementById('langBtn');
+      var menu = document.getElementById('langMenu');
+      var switcher = document.getElementById('langSwitcher');
+
+      function closeMenu() {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willOpen = !menu.classList.contains('open');
+        menu.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+
+      menu.addEventListener('click', function (e) {
+        var opt = e.target.closest('.lang-option');
+        if (!opt) return;
+        var chosen = opt.getAttribute('data-lang');
+        applyLanguage(chosen, true);
+        closeMenu();
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!switcher.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMenu();
+      });
+
+      applyLanguage(detectInitialLang(), false);
+    })();
+  </script>
+</body>
+</html>
