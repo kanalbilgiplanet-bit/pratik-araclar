@@ -1930,6 +1930,8 @@
         isRoomHost = room.hostToken === myPlayer.token;
         currentMatchMode = 'party';
         currentQuestions = room.questions || [];
+        currentRoomQuestionCount = Number(room.questionCount) || currentQuestions.length || 20;
+        lastLaunchedRoundId = null;
 
         // Add myself to room's players list
         const myPlayerData = {
@@ -2179,7 +2181,8 @@
         return (a.time || 0) - (b.time || 0);
       });
 
-      const hash = `${roomId}_${finishedCount}_${sortedPlayers.map(p => (p.score||0) + '_' + (p.time||0)).join('_')}`;
+      const roundTag = (roomData && roomData.roundId) ? roomData.roundId : 'r1';
+      const hash = `${roomId}_${roundTag}_${finishedCount}_${sortedPlayers.map(p => (p.score||0) + '_' + (p.time||0)).join('_')}`;
       if (lastArchivedMatchHash === hash) return;
       lastArchivedMatchHash = hash;
 
@@ -2308,7 +2311,7 @@
 
     function shareRoomWhatsApp() {
       const url = `https://pratikbase.com/flag-quiz/?room=${currentRoomId}`;
-      const text = `🚩 Flag Blitz bayrak yarışması odası açtım! Hemen katıl kapışalım:\\n${url}`;
+      const text = `🚩 Flag Blitz bayrak yarışması odası açtım! Hemen katıl kapışalım:\n${url}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     }
 
