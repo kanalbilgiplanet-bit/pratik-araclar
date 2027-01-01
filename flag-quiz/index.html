@@ -1473,6 +1473,8 @@
       clearInterval(partyRoomPollInterval);
       currentMatchMode = 'solo';
       currentRoomId = null;
+      isRoomHost = false;
+      lastLaunchedRoundId = null;
       switchScreen('home');
       fetchLeaderboard();
     }
@@ -2151,6 +2153,7 @@
     }
 
     async function submitPartyResultAndWatchPodium(correctCount, totalTimeSec) {
+      clearInterval(partyRoomPollInterval);
       await syncMyPartyProgress();
       pollPartyPodium();
       partyRoomPollInterval = setInterval(pollPartyPodium, 1500);
